@@ -174,8 +174,9 @@ describe("NC Intelligence Completion Experience (Phase 04B)", () => {
     expect(attr.origin).toBe("lead_magnet");
     expect(attr.utms.utm_source).toBe("meta_ads");
     expect(attr.utms.utm_campaign).toBeUndefined();
-    expect(buildQuizPreviewUrl("lead_magnet", "?utm_source=meta_ads")).toContain(
-      "utm_source=meta_ads"
+    // Fase 06 (Segurança/Privacidade): homologação restringe transporte de UTMs livres na URL
+    expect(buildQuizPreviewUrl("lead_magnet", "?utm_source=meta_ads")).toBe(
+      "/diagnostico?preview=nc2&src=lead_magnet"
     );
 
     // Production route protection

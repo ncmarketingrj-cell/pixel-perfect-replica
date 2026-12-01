@@ -148,8 +148,22 @@
 }
 
 .nc-ticker-region:hover .animate-marquee,
-.nc-ticker-region:focus-within .animate-marquee {
+.nc-ticker-region:focus-within .animate-marquee,
+.nc-ticker-paused .animate-marquee {
   animation-play-state: paused;
+}
+
+.nc-section-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(239, 64, 69, 0.28) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
 }
 
 .nc-hairline-top {
@@ -173,17 +187,16 @@
 }
 
 .nc-tab-enter {
-  animation: ncTabEnter 220ms var(--ease-nc) both;
+  animation: ncTabEnter var(--dur-base) var(--ease-nc) both;
 }
 
-/* Microinterações refinadas */
+/* Microinterações refinadas (sem will-change permanente para preservar memória de compositor) */
 @utility btn-interaction {
   transition: background-color var(--dur-fast) var(--ease-nc),
               border-color var(--dur-fast) var(--ease-nc),
               color var(--dur-fast) var(--ease-nc),
               box-shadow var(--dur-base) var(--ease-nc),
               transform var(--dur-fast) var(--ease-nc);
-  will-change: background-color, border-color, box-shadow;
 }
 
 /* Sequência de entrada orquestrada do Hero (rápida, discreta e sem bloquear acesso) */
@@ -226,13 +239,12 @@
   animation: heroFadeUp var(--dur-slow) var(--ease-nc) 120ms both;
 }
 
-/* Sistema de Revelação Progressiva (Gargalos & Seções) */
+/* Sistema de Revelação Progressiva (Gargalos & Seções — GPU-only sem bloqueio de leitura) */
 .reveal-init {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity var(--dur-slow) var(--ease-nc),
+              transform var(--dur-slow) var(--ease-nc);
 }
 
 .reveal-visible {
@@ -250,10 +262,10 @@
 
 /* Microinteração Editorial de Card */
 .card-editorial {
-  transition: border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: border-color, background-color, box-shadow;
+  transition: border-color var(--dur-base) var(--ease-nc),
+              background-color var(--dur-base) var(--ease-nc),
+              box-shadow var(--dur-base) var(--ease-nc),
+              transform var(--dur-fast) var(--ease-nc);
 }
 
 .card-editorial:hover {

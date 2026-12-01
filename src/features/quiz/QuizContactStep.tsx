@@ -78,7 +78,7 @@ export function QuizContactStep({
         <div className="flex items-start gap-2.5 text-[var(--text-secondary)]">
           <FlaskConical className="h-4 w-4 text-primary shrink-0 mt-0.5" />
           <span>
-            <strong className="text-white">Modo de homologação local:</strong> utilize dados fictícios. Nenhum dado é enviado ou salvo nesta fase.
+            <strong className="text-white">Modo de homologação local:</strong> não informe dados pessoais reais. Utilize o preenchimento sintético ao lado — nenhum dado é enviado ou salvo nesta fase.
           </span>
         </div>
         <button

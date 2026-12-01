@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import ncLogo from "@/assets/nc-logo-optimized.webp";
-import { DualBenefitSummary } from "@/components/landing/LeadMagnetSection";
+import { DualBenefitSummary } from "@/components/landing/DualBenefitSummary";
 import {
   buildQuizSegmentation,
   CATEGORICAL_STEPS,

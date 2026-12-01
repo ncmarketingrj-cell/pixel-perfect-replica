@@ -14,7 +14,7 @@ export class DemoSubmissionAdapter implements LeadSubmissionPort {
     return {
       status: "demo_only",
       isDemonstrative: true,
-      referenceId: "DEMO-NC-04A",
+      referenceId: "DEMO-NC-HOMOLOG",
       message:
         "Simulação concluída localmente em modo de homologação. Nenhum dado foi enviado ou armazenado.",
     };

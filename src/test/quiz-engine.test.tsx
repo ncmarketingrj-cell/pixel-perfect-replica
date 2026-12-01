@@ -226,10 +226,7 @@ describe("NC Intelligence Quiz Engine (Phase 04A)", () => {
       "lead_magnet",
       "?utm_source=meta&utm_medium=cpc"
     );
-    expect(previewUrl).toContain("/diagnostico?");
-    expect(previewUrl).toContain("preview=nc2");
-    expect(previewUrl).toContain("src=lead_magnet");
-    expect(previewUrl).toContain("utm_source=meta");
+    expect(previewUrl).toBe("/diagnostico?preview=nc2&src=lead_magnet");
 
     // Blocked in production (!isDev)
     const prod = resolveCommercialExperience("?preview=nc2", false);

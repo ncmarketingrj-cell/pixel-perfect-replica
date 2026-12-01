@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Play, RotateCcw, AlertCircle } from "lucide-react";
+import { Sparkles, Play, RotateCcw, AlertCircle, Volume2, VolumeX } from "lucide-react";
 import { pauseHeroVideo, pauseVslVideo, PAUSE_AI_DEMO_VIDEO_EVENT } from "./HeroVideoPlayer";
 
 interface AiDemoVideoPlayerProps {
@@ -10,12 +10,34 @@ export function AiDemoVideoPlayer({ className = "" }: AiDemoVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [shouldPreload, setShouldPreload] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Pausa o vídeo automaticamente quando sair do campo de visão (IntersectionObserver)
+  // Pré-carrega metadados apenas quando o player se aproxima da viewport
   useEffect(() => {
     const container = containerRef.current;
+    if (!container) return;
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldPreload(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px", threshold: 0 }
+    );
+
+    preloadObserver.observe(container);
+    return () => preloadObserver.disconnect();
+  }, []);
+
+  // Pausa o vídeo automaticamente quando sair do campo de visão ou ao desmontar rota SPA
+  useEffect(() => {
+    const container = containerRef.current;
+    const videoEl = videoRef.current;
     if (!container) return;
 
     const observer = new IntersectionObserver(
@@ -33,6 +55,9 @@ export function AiDemoVideoPlayer({ className = "" }: AiDemoVideoPlayerProps) {
     observer.observe(container);
     return () => {
       observer.disconnect();
+      if (videoEl && !videoEl.paused) {
+        videoEl.pause();
+      }
     };
   }, []);
 
@@ -149,8 +174,9 @@ export function AiDemoVideoPlayer({ className = "" }: AiDemoVideoPlayerProps) {
           ref={videoRef}
           src="/videos/ia-conversas-demo.mp4"
           poster="/videos/ia-conversas-demo-poster.webp"
+          muted={isMuted}
           playsInline
-          preload="metadata"
+          preload={shouldPreload ? "metadata" : "none"}
           className="h-full w-full object-contain pointer-events-none"
           onPlay={() => {
             setIsPlaying(true);
@@ -164,6 +190,33 @@ export function AiDemoVideoPlayer({ className = "" }: AiDemoVideoPlayerProps) {
             setErrorMessage("Erro ao carregar o vídeo. Clique para tentar novamente.");
           }}
         />
+
+        {isPlaying && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const nextMuted = !isMuted;
+              setIsMuted(nextMuted);
+              if (videoRef.current) videoRef.current.muted = nextMuted;
+            }}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? "Ativar som da demonstração" : "Silenciar demonstração"}
+            className="absolute bottom-4 right-4 z-20 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white/95 shadow-xl backdrop-blur-md transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          >
+            {isMuted ? (
+              <>
+                <Volume2 className="h-4 w-4 text-primary shrink-0" />
+                <span>Ativar som</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-4 w-4 text-white/80 shrink-0" />
+                <span>Silenciar</span>
+              </>
+            )}
+          </button>
+        )}
 
         {/* Overlay com Opacidade Sutil e Botão de Play Central Elegante */}
         {!isPlaying && (

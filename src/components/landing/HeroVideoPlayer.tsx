@@ -57,10 +57,19 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
     return () => preloadObserver.disconnect();
   }, []);
 
-  // Monitora visibilidade na viewport (IntersectionObserver) para economizar recursos
+  // Monitora visibilidade na viewport (IntersectionObserver) sem disparar download prematuro
   useEffect(() => {
     const container = containerRef.current;
+    const videoEl = videoRef.current;
     if (!container) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      wasPlayingBeforeLeaveRef.current = false;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -69,19 +78,17 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
           if (!video) return;
 
           if (!entry.isIntersecting) {
-            // Ao sair da tela: memoriza o estado anterior e pausa
             wasPlayingBeforeLeaveRef.current = !video.paused;
             if (!video.paused) {
               video.pause();
             }
           } else {
             setShouldPreload(true);
-            // Ao retornar à tela: se estava reproduzindo antes de sair (ou no primeiro acesso), retoma
-            if (wasPlayingBeforeLeaveRef.current && video.paused) {
+            if (!prefersReducedMotion && wasPlayingBeforeLeaveRef.current && video.paused) {
               video
                 .play()
                 .then(() => setIsPlaying(true))
-                .catch(() => {});
+                .catch(() => setIsPlaying(false));
             }
           }
         });
@@ -92,10 +99,13 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
     observer.observe(container);
     return () => {
       observer.disconnect();
+      if (videoEl && !videoEl.paused) {
+        videoEl.pause();
+      }
     };
   }, []);
 
-  // Monitora prefers-reduced-motion e evento de pausa externa (quando o segundo vídeo é iniciado)
+  // Monitora prefers-reduced-motion e evento de pausa externa (quando outro vídeo é iniciado)
   useEffect(() => {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
@@ -121,28 +131,14 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
     };
   }, []);
 
-  // Tentativa de autoplay inicial com tratamento de restrição do navegador
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    video
-      .play()
-      .then(() => {
-        setIsPlaying(true);
-      })
-      .catch((err) => {
-        if (err.name !== "AbortError") {
-          setIsPlaying(false);
-        }
-      });
-  }, []);
-
   const togglePlayPause = () => {
     const video = videoRef.current;
     if (!video) return;
 
     if (video.paused) {
+      setShouldPreload(true);
+      pauseVslVideo();
+      pauseAiDemoVideo();
       video
         .play()
         .then(() => {

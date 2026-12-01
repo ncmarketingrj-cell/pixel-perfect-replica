@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Play, Pause, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Play, Pause, Sparkles, Subtitles, Volume2, VolumeX } from "lucide-react";
 import {
   pauseHeroVideo,
   pauseAiDemoVideo,
@@ -40,6 +40,7 @@ interface YTPlayerInstance {
   isMuted: () => boolean;
   getCurrentTime: () => number;
   getDuration: () => number;
+  loadModule?: (moduleName: string) => void;
   unloadModule?: (moduleName: string) => void;
   setOption?: (module: string, option: string, value: unknown) => void;
   destroy: () => void;
@@ -111,6 +112,7 @@ export function VslVideoPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [progressPercent, setProgressPercent] = useState(0);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
@@ -138,14 +140,18 @@ export function VslVideoPlayer({
   // Escuta evento externo para pausar a VSL caso outro vídeo com áudio seja iniciado
   useEffect(() => {
     const handleExternalPause = () => {
-      if (playerRef.current && isPlaying) {
+      if (playerRef.current) {
         userPausedRef.current = true;
-        playerRef.current.pauseVideo();
+        try {
+          playerRef.current.pauseVideo();
+        } catch {
+          // Ignora se o iframe já estiver sendo desmontado
+        }
       }
     };
     window.addEventListener(PAUSE_VSL_VIDEO_EVENT, handleExternalPause);
     return () => window.removeEventListener(PAUSE_VSL_VIDEO_EVENT, handleExternalPause);
-  }, [isPlaying]);
+  }, []);
 
   useEffect(() => {
     if (!shouldInitPlayer) return;
@@ -217,6 +223,7 @@ export function VslVideoPlayer({
       isMounted = false;
       if (playerRef.current) {
         try {
+          playerRef.current.pauseVideo();
           playerRef.current.destroy();
         } catch {
           // Ignora erros de limpeza caso o iframe já tenha sido desmontado
@@ -284,6 +291,25 @@ export function VslVideoPlayer({
 
     return () => window.clearInterval(interval);
   }, [isPlaying, isReady]);
+
+  const toggleCaptions = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const player = playerRef.current;
+    if (!player || !isReady) return;
+
+    const next = !captionsEnabled;
+    try {
+      if (next) {
+        player.loadModule?.("captions");
+        player.setOption?.("captions", "track", { languageCode: "pt" });
+      } else {
+        player.unloadModule?.("captions");
+      }
+    } catch {
+      // Caso o vídeo não possua legendas disponíveis, preserva o player sem erro
+    }
+    setCaptionsEnabled(next);
+  };
 
   const toggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -420,31 +446,49 @@ export function VslVideoPlayer({
           )}
         </button>
 
-        {/* Controle de áudio claro e acessível no canto inferior direito (sem cobrir o rosto) */}
+        {/* Controles acessíveis de legendas e áudio no canto inferior direito (sem cobrir o rosto) */}
         {isPlaying && (
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-pressed={!isMuted}
-            aria-label={isMuted ? "Ativar som do vídeo" : "Silenciar vídeo"}
-            className={`absolute bottom-5 right-4 z-20 inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              isMuted
-                ? "border-primary/60 bg-[#121216]/95 text-white hover:border-primary"
-                : "border-white/20 bg-black/75 text-white/90 hover:border-white/40"
-            }`}
-          >
-            {isMuted ? (
-              <>
-                <Volume2 className="h-4 w-4 text-primary shrink-0" />
-                <span>Ativar som</span>
-              </>
-            ) : (
-              <>
-                <VolumeX className="h-4 w-4 text-white/80 shrink-0" />
-                <span>Silenciar</span>
-              </>
-            )}
-          </button>
+          <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleCaptions}
+              aria-pressed={captionsEnabled}
+              aria-label={captionsEnabled ? "Desativar legendas quando disponíveis" : "Ativar legendas quando disponíveis"}
+              title="Legendas (quando disponibilizadas pelo YouTube)"
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-mono font-semibold shadow-xl backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                captionsEnabled
+                  ? "border-primary/60 bg-[#121216]/95 text-white"
+                  : "border-white/20 bg-black/75 text-white/85 hover:border-white/40"
+              }`}
+            >
+              <Subtitles className="h-4 w-4 text-primary shrink-0" />
+              <span>CC</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-pressed={!isMuted}
+              aria-label={isMuted ? "Ativar som do vídeo" : "Silenciar vídeo"}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                isMuted
+                  ? "border-primary/60 bg-[#121216]/95 text-white hover:border-primary"
+                  : "border-white/20 bg-black/75 text-white/90 hover:border-white/40"
+              }`}
+            >
+              {isMuted ? (
+                <>
+                  <Volume2 className="h-4 w-4 text-primary shrink-0" />
+                  <span>Ativar som</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="h-4 w-4 text-white/80 shrink-0" />
+                  <span>Silenciar</span>
+                </>
+              )}
+            </button>
+          </div>
         )}
 
         {/* Barra de progresso real (posição linear exata do vídeo) */}

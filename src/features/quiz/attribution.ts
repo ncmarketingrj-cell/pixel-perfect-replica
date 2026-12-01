@@ -36,14 +36,13 @@ export function sanitizeAttributionFromSearch(search: string): {
   return { origin, utms };
 }
 
-export function buildQuizPreviewUrl(origin: QuizOrigin, currentSearch = ""): string {
-  const { utms } = sanitizeAttributionFromSearch(currentSearch);
+/**
+ * Gera a URL de homologação do quiz restringindo o transporte de UTMs livres
+ * durante o modo local_preview para evitar propagação inadvertida de PII na URL.
+ */
+export function buildQuizPreviewUrl(origin: QuizOrigin, _currentSearch = ""): string {
   const next = new URLSearchParams();
   next.set("preview", "nc2");
   next.set("src", origin);
-  for (const key of UTM_KEYS) {
-    const value = utms[key];
-    if (value) next.set(key, value);
-  }
   return `/diagnostico?${next.toString()}`;
 }

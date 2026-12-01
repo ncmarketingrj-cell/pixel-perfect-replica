@@ -49,15 +49,22 @@ export interface CommercialExperienceState {
 
 /**
  * Contrato de prontidão exigido antes de ativar o modo mandatory_quiz em produção.
- * Todos os itens devem ser verdadeiros e aprovados antes da virada comercial.
+ * Diferencia requisitos indispensáveis de lançamento, aprovações humanas e
+ * integrações opcionais/complementares (que não bloqueiam a venda do NC CRM).
  */
 export const MANDATORY_QUIZ_READINESS = {
+  /** Flag mestra de virada comercial — permanece false até aprovação final */
   activateMandatoryQuiz: false,
+  /** Requisitos indispensáveis de lançamento */
   quizHomologated: false,
   leadMagnetAvailable: false,
   leadInfraAuthorized: false,
   privacyReviewed: false,
+  /** Critério de aprovação humana comercial */
   commercialApproved: false,
+  /** Integrações opcionais/complementares (não bloqueiam a oferta do NC CRM) */
+  analyticsPixelsConfigured: false,
+  kiwifyPaidOfferConfigured: false,
 } as const;
 
 export const QUIZ_CTA_MICROCOPY =

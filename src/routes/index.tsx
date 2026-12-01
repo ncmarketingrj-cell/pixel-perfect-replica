@@ -25,6 +25,8 @@ import {
   Phone,
   HelpCircle,
   Eye,
+  Pause,
+  Play,
 } from "lucide-react";
 
 import ncLogo from "@/assets/nc-logo-optimized.webp";
@@ -195,6 +197,7 @@ function Index() {
 
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tickerPaused, setTickerPaused] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [activeAiStep, setActiveAiStep] = useState<string>("01");
   const [commercialExperience, setCommercialExperience] =
@@ -499,15 +502,16 @@ function Index() {
         </section>
 
         {/* ============================================================== */}
-        {/* FAIXA DINÂMICA DE BENEFÍCIOS (PAUSA NO HOVER / TECLADO)        */}
+        {/* FAIXA DINÂMICA DE BENEFÍCIOS (CONTROLE ACESSÍVEL + HOVER/FOCO) */}
         {/* ============================================================== */}
         <div
           role="region"
-          tabIndex={0}
-          aria-label="Benefícios e capacidades do NC CRM — foque ou passe o mouse para pausar"
-          className="nc-ticker-region relative overflow-hidden border-b border-white/8 bg-[#0c0c0f] py-3.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60"
+          aria-label="Benefícios e capacidades do NC CRM"
+          className={`nc-ticker-region relative overflow-hidden border-b border-white/8 bg-[#0c0c0f] py-3.5 select-none ${
+            tickerPaused ? "nc-ticker-paused" : ""
+          }`}
         >
-          <div className="nc-ticker-mask">
+          <div className="nc-ticker-mask pr-14">
             <div className="animate-marquee flex items-center">
               <div className="flex shrink-0 items-center gap-8 sm:gap-10 pr-8 sm:pr-10">
                 {tickerItems.map((item, i) => (
@@ -550,6 +554,17 @@ function Index() {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setTickerPaused((prev) => !prev)}
+            aria-pressed={tickerPaused}
+            aria-label={tickerPaused ? "Retomar faixa de benefícios" : "Pausar faixa de benefícios"}
+            title={tickerPaused ? "Retomar faixa" : "Pausar faixa"}
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-white/12 bg-[#121216]/95 text-white/80 hover:text-white hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer backdrop-blur-sm"
+          >
+            {tickerPaused ? <Play className="h-3.5 w-3.5 translate-x-0.5" /> : <Pause className="h-3.5 w-3.5" />}
+          </button>
         </div>
 
         {/* ============================================================== */}
@@ -966,7 +981,8 @@ function Index() {
       {/* ============================================================== */}
       {/* FOOTER EXECUTIVO                                              */}
       {/* ============================================================== */}
-      <footer className="border-t border-white/8 bg-[#050507] py-14 text-sm text-[var(--text-muted)]">
+      <footer className="relative bg-[#050507] pt-14 pb-[max(3.5rem,env(safe-area-inset-bottom))] text-sm text-[var(--text-muted)]">
+        <div className="nc-section-divider absolute inset-x-0 top-0" aria-hidden="true" />
         <Container className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
           <div className="flex flex-col items-center md:items-start gap-2.5">
             <Logo className="h-8" />
