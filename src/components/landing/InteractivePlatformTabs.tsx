@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Workflow,
   BarChart3,
@@ -19,17 +19,64 @@ import { TrialCtaButton } from "./TrialModal";
 
 export type PlatformTabId = "kanban" | "dashboard" | "ia";
 
+const TAB_ORDER: PlatformTabId[] = ["kanban", "dashboard", "ia"];
+
 export function InteractivePlatformTabs() {
   const [activeTab, setActiveTab] = useState<PlatformTabId>("kanban");
+  const tabRefs = useRef<Record<PlatformTabId, HTMLButtonElement | null>>({
+    kanban: null,
+    dashboard: null,
+    ia: null,
+  });
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentId: PlatformTabId
+  ) => {
+    const currentIdx = TAB_ORDER.indexOf(currentId);
+    let nextIdx: number | null = null;
+
+    if (e.key === "ArrowRight") {
+      nextIdx = (currentIdx + 1) % TAB_ORDER.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIdx = (currentIdx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = TAB_ORDER.length - 1;
+    }
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const nextTab = TAB_ORDER[nextIdx];
+      if (nextTab) {
+        setActiveTab(nextTab);
+        tabRefs.current[nextTab]?.focus();
+      }
+    }
+  };
 
   return (
     <div className="w-full">
       {/* Seletor Interativo das 3 Abas */}
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div
+        role="tablist"
+        aria-label="Telas do NC CRM"
+        className="flex flex-col sm:flex-row items-center justify-center gap-3"
+      >
         <button
+          ref={(el) => {
+            tabRefs.current.kanban = el;
+          }}
+          id="platform-tab-kanban"
+          role="tab"
           type="button"
+          aria-selected={activeTab === "kanban"}
+          aria-controls="platform-panel-kanban"
+          tabIndex={activeTab === "kanban" ? 0 : -1}
           onClick={() => setActiveTab("kanban")}
-          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${activeTab === "kanban"
+          onKeyDown={(e) => handleTabKeyDown(e, "kanban")}
+          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${activeTab === "kanban"
               ? "border-primary bg-primary/15 text-white shadow-glow"
               : "border-white/10 bg-[#121214] text-white/70 hover:bg-white/5 hover:text-white"
             }`}
@@ -39,9 +86,18 @@ export function InteractivePlatformTabs() {
         </button>
 
         <button
+          ref={(el) => {
+            tabRefs.current.dashboard = el;
+          }}
+          id="platform-tab-dashboard"
+          role="tab"
           type="button"
+          aria-selected={activeTab === "dashboard"}
+          aria-controls="platform-panel-dashboard"
+          tabIndex={activeTab === "dashboard" ? 0 : -1}
           onClick={() => setActiveTab("dashboard")}
-          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${activeTab === "dashboard"
+          onKeyDown={(e) => handleTabKeyDown(e, "dashboard")}
+          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${activeTab === "dashboard"
               ? "border-primary bg-primary/15 text-white shadow-glow"
               : "border-white/10 bg-[#121214] text-white/70 hover:bg-white/5 hover:text-white"
             }`}
@@ -51,9 +107,18 @@ export function InteractivePlatformTabs() {
         </button>
 
         <button
+          ref={(el) => {
+            tabRefs.current.ia = el;
+          }}
+          id="platform-tab-ia"
+          role="tab"
           type="button"
+          aria-selected={activeTab === "ia"}
+          aria-controls="platform-panel-ia"
+          tabIndex={activeTab === "ia" ? 0 : -1}
           onClick={() => setActiveTab("ia")}
-          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${activeTab === "ia"
+          onKeyDown={(e) => handleTabKeyDown(e, "ia")}
+          className={`flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border px-5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${activeTab === "ia"
               ? "border-primary bg-primary/15 text-white shadow-glow"
               : "border-white/10 bg-[#121214] text-white/70 hover:bg-white/5 hover:text-white"
             }`}
@@ -67,7 +132,13 @@ export function InteractivePlatformTabs() {
       {/* Exibição do Conteúdo da Aba com Transição Suave */}
       <div className="mt-8">
         {activeTab === "kanban" && (
-          <div className="animate-in fade-in duration-300 space-y-6">
+          <div
+            id="platform-panel-kanban"
+            role="tabpanel"
+            aria-labelledby="platform-tab-kanban"
+            tabIndex={0}
+            className="animate-in fade-in duration-300 space-y-6 focus-visible:outline-none"
+          >
             <div className="mx-auto max-w-2xl text-center">
               <p className="font-sans text-base sm:text-lg text-white font-medium">
                 Visualize cada negociação por etapa e não deixe nenhum comprador sem retorno.
@@ -116,7 +187,13 @@ export function InteractivePlatformTabs() {
         )}
 
         {activeTab === "dashboard" && (
-          <div className="animate-in fade-in duration-300 space-y-6">
+          <div
+            id="platform-panel-dashboard"
+            role="tabpanel"
+            aria-labelledby="platform-tab-dashboard"
+            tabIndex={0}
+            className="animate-in fade-in duration-300 space-y-6 focus-visible:outline-none"
+          >
             <div className="mx-auto max-w-2xl text-center">
               <p className="font-sans text-base sm:text-lg text-white font-medium">
                 Acompanhe leads ativos, retornos pendentes e o ritmo comercial da sua loja em um só painel.
@@ -165,7 +242,13 @@ export function InteractivePlatformTabs() {
         )}
 
         {activeTab === "ia" && (
-          <div className="animate-in fade-in duration-300 space-y-6">
+          <div
+            id="platform-panel-ia"
+            role="tabpanel"
+            aria-labelledby="platform-tab-ia"
+            tabIndex={0}
+            className="animate-in fade-in duration-300 space-y-6 focus-visible:outline-none"
+          >
             <div className="mx-auto max-w-2xl text-center">
               <p className="font-sans text-base sm:text-lg text-white font-medium">
                 Responda compradores na hora com uma IA preparada para dúvidas comuns de quem busca um carro.

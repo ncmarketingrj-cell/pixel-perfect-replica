@@ -2,13 +2,27 @@ import { useEffect, useRef, useState } from "react";
 import { Sparkles, Play } from "lucide-react";
 
 /**
- * Evento universal para pausar o vídeo do Hero quando outro vídeo for reproduzido
+ * Eventos universais para coordenar a reprodução entre os players da página
  */
 export const PAUSE_HERO_VIDEO_EVENT = "nc-pause-hero-video";
+export const PAUSE_VSL_VIDEO_EVENT = "nc-pause-vsl-video";
+export const PAUSE_AI_DEMO_VIDEO_EVENT = "nc-pause-ai-demo-video";
 
 export function pauseHeroVideo(): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(PAUSE_HERO_VIDEO_EVENT));
+  }
+}
+
+export function pauseVslVideo(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(PAUSE_VSL_VIDEO_EVENT));
+  }
+}
+
+export function pauseAiDemoVideo(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(PAUSE_AI_DEMO_VIDEO_EVENT));
   }
 }
 
@@ -19,8 +33,29 @@ interface HeroVideoPlayerProps {
 export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [shouldPreload, setShouldPreload] = useState(false);
   const wasPlayingBeforeLeaveRef = useRef(true);
+
+  // Pré-carrega o vídeo apenas quando o container se aproxima da viewport
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          setShouldPreload(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px", threshold: 0 }
+    );
+
+    preloadObserver.observe(container);
+    return () => preloadObserver.disconnect();
+  }, []);
 
   // Monitora visibilidade na viewport (IntersectionObserver) para economizar recursos
   useEffect(() => {
@@ -40,7 +75,8 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
               video.pause();
             }
           } else {
-            // Ao retornar à tela: se estava reproduzindo antes de sair, retoma do ponto exato
+            setShouldPreload(true);
+            // Ao retornar à tela: se estava reproduzindo antes de sair (ou no primeiro acesso), retoma
             if (wasPlayingBeforeLeaveRef.current && video.paused) {
               video
                 .play()
@@ -172,11 +208,10 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
           ref={videoRef}
           src="/videos/hero-crm-ia.mp4"
           poster="/videos/hero-crm-ia-poster.webp"
-          autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload={shouldPreload ? "auto" : "none"}
           className="h-full w-full object-contain pointer-events-none"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}

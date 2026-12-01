@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Play, Pause, Sparkles, Volume2 } from "lucide-react";
-import { pauseHeroVideo } from "./HeroVideoPlayer";
+import {
+  pauseHeroVideo,
+  pauseAiDemoVideo,
+  PAUSE_VSL_VIDEO_EVENT,
+} from "./HeroVideoPlayer";
 
 declare global {
   interface Window {
@@ -104,17 +108,51 @@ export function VslVideoPlayer({
   const userPausedRef = useRef(false);
   const userUnmutedRef = useRef(false);
 
+  const [shouldInitPlayer, setShouldInitPlayer] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [easedProgress, setEasedProgress] = useState(0);
 
+  // Inicializa a API e o iframe do YouTube apenas quando a seção se aproxima da viewport
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          setShouldInitPlayer(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px", threshold: 0 }
+    );
+
+    preloadObserver.observe(container);
+    return () => preloadObserver.disconnect();
+  }, []);
+
+  // Escuta evento externo para pausar a VSL caso outro vídeo com áudio seja iniciado
+  useEffect(() => {
+    const handleExternalPause = () => {
+      if (playerRef.current && isPlaying) {
+        userPausedRef.current = true;
+        playerRef.current.pauseVideo();
+      }
+    };
+    window.addEventListener(PAUSE_VSL_VIDEO_EVENT, handleExternalPause);
+    return () => window.removeEventListener(PAUSE_VSL_VIDEO_EVENT, handleExternalPause);
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (!shouldInitPlayer) return;
     let isMounted = true;
 
     loadYouTubeIframeApi().then(() => {
-      if (!isMounted || !window.YT?.Player) return;
+      if (!isMounted || !window.YT?.Player || playerRef.current) return;
 
       playerRef.current = new window.YT.Player(playerElementId, {
         videoId,
@@ -142,6 +180,7 @@ export function VslVideoPlayer({
 
             if (isInViewRef.current && !userPausedRef.current) {
               pauseHeroVideo();
+              pauseAiDemoVideo();
               player.playVideo();
             }
           },
@@ -150,6 +189,8 @@ export function VslVideoPlayer({
             const YTState = window.YT?.PlayerState;
             if (event.data === (YTState?.PLAYING ?? 1)) {
               disableYouTubeCaptions(event.target);
+              pauseHeroVideo();
+              pauseAiDemoVideo();
               setHasStarted(true);
               setIsPlaying(true);
             } else if (
@@ -177,7 +218,7 @@ export function VslVideoPlayer({
         playerRef.current = null;
       }
     };
-  }, [playerElementId, videoId]);
+  }, [shouldInitPlayer, playerElementId, videoId]);
 
   // Autoplay ao rolar até o vídeo e pausa automática ao sair da visualização
   useEffect(() => {
@@ -253,7 +294,11 @@ export function VslVideoPlayer({
 
   const togglePlayPause = () => {
     const player = playerRef.current;
-    if (!player || !isReady) return;
+    if (!player || !isReady) {
+      userPausedRef.current = false;
+      setShouldInitPlayer(true);
+      return;
+    }
 
     if (isPlaying) {
       userPausedRef.current = true;
@@ -261,6 +306,7 @@ export function VslVideoPlayer({
     } else {
       userPausedRef.current = false;
       pauseHeroVideo();
+      pauseAiDemoVideo();
       setHasStarted(true);
       player.playVideo();
     }

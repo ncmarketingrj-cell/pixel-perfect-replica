@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Play, RotateCcw, AlertCircle } from "lucide-react";
-import { pauseHeroVideo } from "./HeroVideoPlayer";
+import { pauseHeroVideo, pauseVslVideo, PAUSE_AI_DEMO_VIDEO_EVENT } from "./HeroVideoPlayer";
 
 interface AiDemoVideoPlayerProps {
   className?: string;
@@ -36,12 +36,24 @@ export function AiDemoVideoPlayer({ className = "" }: AiDemoVideoPlayerProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const handleExternalPause = () => {
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener(PAUSE_AI_DEMO_VIDEO_EVENT, handleExternalPause);
+    return () => window.removeEventListener(PAUSE_AI_DEMO_VIDEO_EVENT, handleExternalPause);
+  }, []);
+
   const startPlay = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Pausa o vídeo do Hero para evitar reprodução simultânea
+    // Pausa os demais players para evitar reprodução simultânea e sobreposição de áudio
     pauseHeroVideo();
+    pauseVslVideo();
     setHasError(false);
     setErrorMessage(null);
 

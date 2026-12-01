@@ -37,6 +37,7 @@ export function useInView<T extends HTMLElement = HTMLDivElement>(
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) return;
         if (entry.isIntersecting) {
           setIsInView(true);
           if (triggerOnce) {

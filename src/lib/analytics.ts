@@ -12,6 +12,7 @@ declare global {
 export type CtaPosition =
   | "hero"
   | "header"
+  | "features"
   | "sobre"
   | "final"
   | "footer"
@@ -23,7 +24,9 @@ export type CtaPosition =
 export type AnalyticsEvent =
   | "page_view"
   | "cta_click"
+  | "click_trial_cta"
   | "form_open"
+  | "form_start"
   | "form_step_complete"
   | "form_validation_error"
   | "generate_lead"

@@ -27,7 +27,7 @@ import {
   Eye,
 } from "lucide-react";
 
-import ncLogo from "@/assets/nc-logo.png";
+import ncLogo from "@/assets/nc-logo-optimized.webp";
 import heroVictoriaShowroom from "@/assets/hero-victoria-showroom.jpg";
 import heroVictoriaMobile from "@/assets/hero-victoria-mobile.jpg";
 
