@@ -46,20 +46,30 @@
   --popover-foreground: #FFFFFF;
   --primary: #EF4045;
   --primary-foreground: #FFFFFF;
+  --primary-cta: #D92D32;
+  --primary-cta-hover: #C2252A;
   --secondary: #1C1C1E;
   --secondary-foreground: #FFFFFF;
   --muted: #18181A;
-  --muted-foreground: #9E9E9E;
+  --muted-foreground: #A1A1AA;
+  --text-secondary: #D4D4D8;
   --accent: #242426;
   --accent-foreground: #FFFFFF;
   --destructive: #EF4045;
   --destructive-foreground: #FFFFFF;
   --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(239, 64, 69, 0.35);
   --input: rgba(255, 255, 255, 0.12);
   --ring: #EF4045;
   --surface: #0E0E0E;
+  --surface-elevated: #141417;
   --overlay: rgba(8, 8, 8, 0.88);
-  --shadow-glow: 0 12px 36px -10px rgba(239, 64, 69, 0.45);
+  --shadow-glow: 0 10px 30px -10px rgba(217, 45, 50, 0.42);
+  --ease-nc: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
 }
 
 @layer base {
@@ -128,24 +138,44 @@
 @utility animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 32s linear infinite;
   will-change: transform;
+}
+
+.nc-ticker-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.nc-ticker-region:hover .animate-marquee,
+.nc-ticker-region:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+.nc-hairline-top {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 25%, rgba(239, 64, 69, 0.45) 50%, rgba(255, 255, 255, 0.18) 75%, transparent 100%);
+}
+
+.nc-vsl-shell {
+  background: linear-gradient(180deg, #141417 0%, #0b0b0d 100%);
+  box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 /* Microinterações refinadas */
 @utility btn-interaction {
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--dur-fast) var(--ease-nc),
+              border-color var(--dur-fast) var(--ease-nc),
+              color var(--dur-fast) var(--ease-nc),
+              box-shadow var(--dur-base) var(--ease-nc),
+              transform var(--dur-fast) var(--ease-nc);
   will-change: background-color, border-color, box-shadow;
 }
 
-/* Sequência de entrada orquestrada do Hero */
+/* Sequência de entrada orquestrada do Hero (rápida, discreta e sem bloquear acesso) */
 @keyframes heroFadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -154,31 +184,31 @@
 }
 
 .hero-seq-badge {
-  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 40ms both;
 }
 
 .hero-seq-h1-1 {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 90ms both;
 }
 
 .hero-seq-h1-2 {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 140ms both;
 }
 
 .hero-seq-sub {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
-}
-
-.hero-seq-metrics {
-  animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 160ms both;
 }
 
 .hero-seq-cta {
-  animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 210ms both;
+}
+
+.hero-seq-metrics {
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 260ms both;
 }
 
 .hero-seq-photo {
-  animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  animation: heroFadeUp var(--dur-slow) var(--ease-nc) 120ms both;
 }
 
 /* Sistema de Revelação Progressiva (Gargalos & Seções) */

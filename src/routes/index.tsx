@@ -186,57 +186,71 @@ function Index() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
 
+  // Preparação inativa para fases futuras (ativar somente quando /diagnostico e isca estiverem prontos)
+  const SHOW_FUTURE_QUIZ_MICROCOPY = false;
+
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
     <TrialProvider>
-      {/* 1. NAVBAR FIXA EXECUTIVA */}
-      <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-[#080808]/92 backdrop-blur-lg">
-        <Container className="flex h-20 items-center justify-between">
+      {/* 1. HEADER PREMIUM — NC INTELLIGENCE */}
+      <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-[#080808]/92 backdrop-blur-xl">
+        <Container className="flex h-16 sm:h-20 items-center justify-between gap-3">
           {/* Logo do Produto */}
           <a
             href="#"
             aria-label={`${CRM_CONFIG.productName} ${CRM_CONFIG.signature}`}
-            className="shrink-0"
+            className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Logo className="h-8 sm:h-9" />
+            <Logo className="h-8 sm:h-9 w-auto" />
           </a>
 
           {/* Links de Navegação Desktop por Âncora */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-[13px] tracking-[-0.01em] font-medium text-neutral-300">
+          <nav
+            aria-label="Navegação principal"
+            className="hidden lg:flex items-center gap-7 xl:gap-9 text-[13px] tracking-[-0.01em] font-medium text-[var(--text-secondary)]"
+          >
+            <a
+              href="#vsl"
+              className="hover:text-white transition-colors duration-150 py-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:text-white focus-visible:underline underline-offset-4"
+            >
+              Apresentação
+            </a>
             <a
               href="#plataforma"
-              className="hover:text-white transition-colors duration-150 py-1 whitespace-nowrap"
+              className="hover:text-white transition-colors duration-150 py-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:text-white focus-visible:underline underline-offset-4"
             >
               Plataforma
             </a>
             <a
               href="#inteligencia-artificial"
-              className="hover:text-white transition-colors duration-150 py-1 whitespace-nowrap"
+              className="hover:text-white transition-colors duration-150 py-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:text-white focus-visible:underline underline-offset-4"
             >
               Inteligência Artificial
             </a>
             <a
               href="#duvidas"
-              className="hover:text-white transition-colors duration-150 py-1 whitespace-nowrap"
+              className="hover:text-white transition-colors duration-150 py-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:text-white focus-visible:underline underline-offset-4"
             >
               Dúvidas
             </a>
           </nav>
 
           {/* CTA Desktop & Toggle Mobile */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <TrialCtaButton
               position="header"
-              label="Testar grátis por 7 dias"
-              className="hidden sm:inline-flex !h-10 !px-5 text-xs font-semibold normal-case tracking-normal whitespace-nowrap"
+              label="QUERO 7 DIAS GRÁTIS"
+              className="hidden sm:inline-flex h-10 px-4 xl:px-5 text-[11px] xl:text-xs font-semibold tracking-[0.04em]"
             />
 
-            {/* Botão Menu Mobile */}
+            {/* Botão Menu Mobile (área tátil 44x44px) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-white/10 bg-white/5 p-2 text-white hover:bg-white/10 focus:outline-none"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-white/12 bg-[#121215] text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -246,26 +260,36 @@ function Index() {
 
         {/* Menu Mobile Retrátil */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-white/10 bg-[#0e0e10] px-5 py-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-            <nav className="flex flex-col space-y-3 text-sm font-medium text-white/80">
+          <div
+            id="mobile-nav-drawer"
+            className="lg:hidden border-b border-white/10 bg-[#0d0d10] px-5 py-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200"
+          >
+            <nav aria-label="Navegação mobile" className="flex flex-col space-y-1 text-sm font-medium text-white/85">
+              <a
+                href="#vsl"
+                onClick={closeMobileMenu}
+                className="py-2.5 hover:text-white border-b border-white/6"
+              >
+                Apresentação
+              </a>
               <a
                 href="#plataforma"
                 onClick={closeMobileMenu}
-                className="py-1.5 hover:text-white border-b border-white/5"
+                className="py-2.5 hover:text-white border-b border-white/6"
               >
                 Plataforma
               </a>
               <a
                 href="#inteligencia-artificial"
                 onClick={closeMobileMenu}
-                className="py-1.5 hover:text-white border-b border-white/5"
+                className="py-2.5 hover:text-white border-b border-white/6"
               >
                 Inteligência Artificial
               </a>
               <a
                 href="#duvidas"
                 onClick={closeMobileMenu}
-                className="py-1.5 hover:text-white border-b border-white/5"
+                className="py-2.5 hover:text-white border-b border-white/6"
               >
                 Dúvidas
               </a>
@@ -274,8 +298,8 @@ function Index() {
             <div className="pt-2">
               <TrialCtaButton
                 position="header"
-                label="Testar grátis por 7 dias"
-                className="w-full !h-11 text-xs font-semibold normal-case"
+                label="QUERO MEUS 7 DIAS GRÁTIS"
+                className="w-full h-12 text-xs font-semibold"
               />
             </div>
           </div>
@@ -284,216 +308,243 @@ function Index() {
 
       <main>
         {/* ============================================================== */}
-        {/* 2. HERO: PRIMEIRA DOBRA PERSUASIVA + PRESENÇA DE VICTORIA MAIA */}
+        {/* 2. CINEMATIC HERO — PREMIUM AUTOMOTIVE SAAS (NC INTELLIGENCE)  */}
         {/* ============================================================== */}
-        <section className="relative overflow-hidden border-b border-white/8 bg-[#080808] pt-0 pb-16 sm:pb-20 lg:pt-24 lg:pb-24">
-          {/* Palco Mobile Exclusivo: mostra Victoria Maia centralizada e nítida apenas no mobile */}
-          <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] overflow-hidden lg:hidden">
-            <img
-              src={heroVictoriaMobile}
-              alt="Victoria Maia em showroom automotivo — Fundadora da NC Agência e criadora do NC CRM"
-              width={1024}
-              height={1024}
-              fetchPriority="high"
-              className="h-full w-full object-cover object-[center_15%]"
+        <section className="relative overflow-hidden border-b border-white/8 bg-[#080808] pt-0 pb-12 sm:pb-16 lg:pt-20 lg:pb-24">
+          {/* Palco Fotográfico Unificado (<picture> evita download duplicado mobile/desktop) */}
+          <div className="relative h-[225px] sm:h-[290px] w-full overflow-hidden lg:pointer-events-none lg:absolute lg:inset-0 lg:h-full">
+            <picture className="block h-full w-full">
+              <source media="(min-width: 1024px)" srcSet={heroVictoriaShowroom} />
+              <img
+                src={heroVictoriaMobile}
+                alt="Victoria Maia em showroom automotivo — Fundadora da NC Agência e criadora do NC CRM"
+                width={1024}
+                height={682}
+                fetchPriority="high"
+                className="h-full w-full object-cover object-[center_14%] lg:object-[76%_20%] lg:opacity-92"
+              />
+            </picture>
+
+            {/* Integração fotográfica mobile */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#080808] via-[#080808]/65 to-transparent lg:hidden"
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080808] to-transparent" />
-            <div className="absolute bottom-3 left-4 z-10 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#0a0a0c]/85 px-3 py-1.5 backdrop-blur-md">
+            <div className="absolute bottom-3 left-4 z-10 inline-flex items-center gap-2 rounded-lg border border-white/14 bg-[#0a0a0d]/90 px-3 py-1.5 backdrop-blur-md lg:hidden">
               <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-              <span className="font-display text-[11px] font-semibold text-white">
+              <span className="font-display text-xs font-semibold text-white">
                 {CRM_CONFIG.founderName}
               </span>
-              <span className="text-[10px] font-mono text-primary">
+              <span className="text-[11px] font-mono text-primary">
                 • NC Agência
               </span>
             </div>
+
+            {/* Iluminação direcional e proteção tipográfica desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080808] via-[#080808]/82 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-[#080808]/55"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-[62%] bg-[radial-gradient(ellipse_at_25%_45%,rgba(8,8,8,0.55)_0%,transparent_72%)]"
+            />
           </div>
 
-          {/* Palco Superior Desktop com Fundo da Concessionária e Victoria Maia em Destaque */}
-          <div className="relative">
-            {/* Imagem de Fundo Desktop (oculta no mobile pois o mobile tem seu próprio palco acima) */}
-            <div className="hidden lg:block pointer-events-none absolute inset-x-0 -top-24 bottom-0 overflow-hidden">
-              <img
-                src={heroVictoriaShowroom}
-                alt="Victoria Maia em showroom automotivo — Fundadora da NC Agência e criadora do NC CRM"
-                width={1536}
-                height={1024}
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[75%_22%] opacity-90"
-              />
-              {/* Gradientes desktop: protege legibilidade da copy à esquerda e revela Victoria à direita */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#080808] via-[#080808]/75 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-[#080808]/60" />
+          <Container className="relative z-10 grid items-end gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Plano Tipográfico Editorial (Esquerda - 7 colunas) */}
+            <div className="pt-4 sm:pt-6 lg:pt-4 lg:col-span-7">
+              {/* Eyebrow de Posicionamento */}
+              <div className="hero-seq-badge inline-flex items-center gap-2 rounded-full border border-[var(--border-accent)] bg-[#141417]/90 px-3.5 py-1.5 text-[11px] sm:text-xs font-mono tracking-[0.06em] text-white/95 backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                <span>CRM AUTOMOTIVO COM INTELIGÊNCIA ARTIFICIAL</span>
+              </div>
+
+              {/* Headline Principal Preservada */}
+              <div className="mt-4 sm:mt-6">
+                <h1 className="hero-seq-h1-1 font-display font-semibold text-[clamp(2rem,4.3vw,3.75rem)] leading-[1.07] tracking-[-0.03em] text-white">
+                  Sua IA atende.{" "}
+                  <span className="text-primary block sm:inline mt-0.5 sm:mt-0">
+                    Seu vendedor negocia. Sua loja vende.
+                  </span>
+                </h1>
+              </div>
+
+              {/* Subheadline de Clareza Comercial */}
+              <p className="hero-seq-sub mt-4 sm:mt-5 max-w-xl font-sans text-[15px] sm:text-lg leading-[1.6] text-[var(--text-secondary)]">
+                O CRM automotivo com inteligência artificial que atende seus clientes, qualifica oportunidades e prepara negociações para seus vendedores.
+              </p>
+
+              {/* CTAs do Hero */}
+              <div className="hero-seq-cta mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <TrialCtaButton
+                  position="hero"
+                  label="QUERO MEUS 7 DIAS GRÁTIS"
+                  className="h-12 sm:h-14 px-5 sm:px-7 text-xs sm:text-sm font-semibold"
+                />
+
+                <a
+                  href="#plataforma"
+                  className="inline-flex h-12 sm:h-14 items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[#121215]/90 backdrop-blur-md px-5 sm:px-6 font-sans text-xs sm:text-sm font-semibold text-white btn-interaction hover:bg-white/10 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] whitespace-nowrap"
+                >
+                  <span>CONHECER A PLATAFORMA</span>
+                  <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                </a>
+              </div>
+
+              {/* Microcopy Comercial Ativa (preservando fluxo atual) */}
+              <p className="mt-3.5 font-sans text-xs sm:text-[13px] text-[var(--text-muted)] flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+                <span>
+                  {SHOW_FUTURE_QUIZ_MICROCOPY
+                    ? "Responda algumas perguntas e receba também nosso material exclusivo de inteligência comercial."
+                    : "Liberação rápida do seu teste gratuito de 7 dias pelo WhatsApp."}
+                </span>
+              </p>
+
+              {/* Indicadores de Autoridade Integrados */}
+              <div className="hero-seq-metrics mt-7 sm:mt-9 grid grid-cols-3 gap-3 sm:gap-5 max-w-lg border-t border-white/10 pt-5 sm:pt-6">
+                <div className="pr-2 border-r border-white/8">
+                  <div className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight">
+                    {CRM_CONFIG.storesServed}
+                  </div>
+                  <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] mt-0.5">
+                    Lojas Atendidas
+                  </div>
+                </div>
+
+                <div className="pr-2 border-r border-white/8">
+                  <div className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight">
+                    {CRM_CONFIG.experienceYears}
+                  </div>
+                  <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] mt-0.5">
+                    No Setor Auto
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-display font-semibold text-xl sm:text-2xl text-primary tracking-tight">
+                    7 Dias
+                  </div>
+                  <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] mt-0.5">
+                    Teste Gratuito
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <Container className="relative z-10 grid items-end gap-8 lg:grid-cols-12 lg:gap-10 pb-8 lg:pb-12">
-              {/* Bloco de Mensagem Principal (Esquerda - 7 colunas) */}
-              <div className="pt-2 lg:pt-0 lg:col-span-7">
-                {/* Eyebrow de Posicionamento */}
-                <div className="hero-seq-badge inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-[11px] font-mono tracking-wide text-primary backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                  <span>CRM AUTOMOTIVO COM INTELIGÊNCIA ARTIFICIAL</span>
-                </div>
-
-                {/* Headline */}
-                <div className="mt-6">
-                  <h1 className="hero-seq-h1-1 font-display font-semibold text-[clamp(2.25rem,4.4vw,3.85rem)] leading-[1.08] tracking-[-0.03em] text-white">
-                    Sua IA atende.{" "}
-                    <span className="text-primary block sm:inline mt-1 sm:mt-0">
-                      Seu vendedor negocia. Sua loja vende.
-                    </span>
-                  </h1>
-                </div>
-
-                {/* Subheadline */}
-                <p className="hero-seq-sub mt-6 max-w-xl font-sans text-base sm:text-lg leading-[1.6] text-neutral-300">
-                  O CRM automotivo com inteligência artificial que atende seus clientes, qualifica oportunidades e prepara negociações para seus vendedores.
-                </p>
-
-                {/* CTAs do Hero */}
-                <div className="hero-seq-cta mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5">
-                  <TrialCtaButton
-                    position="hero"
-                    label="TESTAR GRÁTIS POR 7 DIAS"
-                    className="h-13 sm:h-14 px-5 sm:px-6 xl:px-7 text-xs sm:text-xs xl:text-sm font-semibold tracking-wider whitespace-nowrap"
-                  />
-
-                  <a
-                    href="#plataforma"
-                    className="inline-flex h-13 sm:h-14 items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0e0e10]/80 backdrop-blur-md px-5 sm:px-6 font-sans text-xs sm:text-xs xl:text-sm font-semibold text-white/95 btn-interaction hover:bg-white/10 hover:border-white/30 whitespace-nowrap"
-                  >
-                    <span>CONHECER A PLATAFORMA</span>
-                    <ChevronRight className="h-4 w-4 text-primary shrink-0" />
-                  </a>
-                </div>
-
-                {/* Microcopy e Garantia */}
-                <p className="mt-3.5 font-sans text-xs text-white/60 flex items-center gap-2">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>Liberação rápida do seu teste de 7 dias pelo WhatsApp.</span>
-                </p>
-
-                {/* Indicadores Institucionais Verificados */}
-                <div className="hero-seq-metrics mt-8 grid grid-cols-3 gap-3 max-w-lg border-t border-white/10 pt-6">
-                  <div>
-                    <div className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight">
-                      {CRM_CONFIG.storesServed}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-neutral-400 mt-0.5">
-                      Lojas Atendidas
-                    </div>
+            {/* Palco Fotográfico Aberto à Direita (5 colunas): preserva o rosto de Victoria Maia */}
+            <div className="hidden lg:flex lg:col-span-5 flex-col items-end justify-end min-h-[440px]">
+              <div className="hero-seq-photo inline-flex items-center gap-3 rounded-xl border border-white/14 bg-[#0b0b0e]/88 px-4 py-3 backdrop-blur-md shadow-2xl">
+                <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
+                <div className="text-left">
+                  <div className="font-display font-semibold text-sm text-white leading-tight">
+                    {CRM_CONFIG.founderName}
                   </div>
-
-                  <div>
-                    <div className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight">
-                      {CRM_CONFIG.experienceYears}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-neutral-400 mt-0.5">
-                      No Setor Auto
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="font-display font-semibold text-xl sm:text-2xl text-primary tracking-tight">
-                      7 Dias
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-neutral-400 mt-0.5">
-                      Acesso Gratuito
-                    </div>
+                  <div className="font-mono text-[11px] text-[var(--text-secondary)] tracking-wide uppercase mt-0.5">
+                    {CRM_CONFIG.founderRole}
                   </div>
                 </div>
               </div>
-
-              {/* Palco Aberto à Direita (5 colunas): preserva o rosto de Victoria Maia e vincula a marca */}
-              <div className="hidden lg:flex lg:col-span-5 flex-col items-end justify-end min-h-[420px]">
-                <div className="hero-seq-photo inline-flex items-center gap-3 rounded-xl border border-white/15 bg-[#0a0a0c]/80 px-4 py-2.5 backdrop-blur-md shadow-2xl">
-                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
-                  <div className="text-left">
-                    <div className="font-display font-semibold text-xs sm:text-sm text-white leading-tight">
-                      {CRM_CONFIG.founderName}
-                    </div>
-                    <div className="font-mono text-[10px] text-primary/90 tracking-wide uppercase mt-0.5">
-                      {CRM_CONFIG.founderRole}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Container>
-          </div>
+            </div>
+          </Container>
         </section>
 
         {/* ============================================================== */}
-        {/* TICKER DE CAPACIDADES DA PLATAFORMA (LOOP CONTÍNUO)          */}
+        {/* FAIXA DINÂMICA DE BENEFÍCIOS (PAUSA NO HOVER / TECLADO)        */}
         {/* ============================================================== */}
         <div
-          aria-label="Capacidades do NC CRM"
-          className="relative overflow-hidden border-y border-white/8 bg-[#090909] py-3.5 select-none"
+          role="region"
+          tabIndex={0}
+          aria-label="Benefícios e capacidades do NC CRM — foque ou passe o mouse para pausar"
+          className="nc-ticker-region relative overflow-hidden border-b border-white/8 bg-[#0c0c0f] py-3.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60"
         >
-          <div className="animate-marquee flex items-center">
-            <div className="flex shrink-0 items-center gap-10 pr-10">
-              {tickerItems.map((item, i) => (
-                <Fragment key={`item-1-${i}`}>
-                  <span className="whitespace-nowrap font-display font-medium text-xs sm:text-sm tracking-wide text-white/85">
-                    {item}
-                  </span>
-                  <div className="flex items-center gap-1.5 opacity-80">
-                    <img
-                      src={ncLogo}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-3.5 w-auto object-contain brightness-125"
-                    />
-                  </div>
-                </Fragment>
-              ))}
-            </div>
+          <div className="nc-ticker-mask">
+            <div className="animate-marquee flex items-center">
+              <div className="flex shrink-0 items-center gap-8 sm:gap-10 pr-8 sm:pr-10">
+                {tickerItems.map((item, i) => (
+                  <Fragment key={`item-1-${i}`}>
+                    <span className="whitespace-nowrap font-display font-medium text-xs sm:text-[13px] tracking-[0.01em] text-white/85">
+                      {item}
+                    </span>
+                    <div className="flex items-center gap-2 opacity-75" aria-hidden="true">
+                      <span className="h-1 w-1 rounded-full bg-primary/70" />
+                      <img
+                        src={ncLogo}
+                        alt=""
+                        width={24}
+                        height={24}
+                        className="h-3.5 w-auto object-contain brightness-125"
+                      />
+                    </div>
+                  </Fragment>
+                ))}
+              </div>
 
-            <div className="flex shrink-0 items-center gap-10 pr-10" aria-hidden="true">
-              {tickerItems.map((item, i) => (
-                <Fragment key={`item-2-${i}`}>
-                  <span className="whitespace-nowrap font-display font-medium text-xs sm:text-sm tracking-wide text-white/85">
-                    {item}
-                  </span>
-                  <div className="flex items-center gap-1.5 opacity-80">
-                    <img
-                      src={ncLogo}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-3.5 w-auto object-contain brightness-125"
-                    />
-                  </div>
-                </Fragment>
-              ))}
+              <div className="flex shrink-0 items-center gap-8 sm:gap-10 pr-8 sm:pr-10" aria-hidden="true">
+                {tickerItems.map((item, i) => (
+                  <Fragment key={`item-2-${i}`}>
+                    <span className="whitespace-nowrap font-display font-medium text-xs sm:text-[13px] tracking-[0.01em] text-white/85">
+                      {item}
+                    </span>
+                    <div className="flex items-center gap-2 opacity-75">
+                      <span className="h-1 w-1 rounded-full bg-primary/70" />
+                      <img
+                        src={ncLogo}
+                        alt=""
+                        width={24}
+                        height={24}
+                        className="h-3.5 w-auto object-contain brightness-125"
+                      />
+                    </div>
+                  </Fragment>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* ============================================================== */}
-        {/* SEÇÃO VSL — VÍDEO DE APRESENTAÇÃO LOGO ABAIXO DO TICKER        */}
+        {/* SEÇÃO VSL — PROTAGONISMO COMERCIAL & CTA PÓS-VSL               */}
         {/* ============================================================== */}
         <section
           ref={vslRef}
           id="vsl"
-          className="relative border-t border-white/8 bg-[#0a0a0c] py-20 sm:py-28"
+          className="relative border-b border-white/8 bg-[#0a0a0d] py-16 sm:py-24"
         >
           <Container>
+            {/* Contextualização Comercial Pré-VSL */}
+            <div className="mx-auto max-w-3xl text-center">
+              <div className={`reveal-init stagger-delay-1 ${vslInView ? "reveal-visible" : ""}`}>
+                <SectionBadge>Apresentação Oficial · ~2 min 30 s</SectionBadge>
+              </div>
+              <p
+                className={`mt-3 font-sans text-sm sm:text-base text-[var(--text-secondary)] reveal-init stagger-delay-2 ${vslInView ? "reveal-visible" : ""
+                  }`}
+              >
+                Assista à apresentação da inteligência artificial do NC CRM aplicada à rotina comercial de lojas de veículos.
+              </p>
+            </div>
+
+            {/* Player Protagonista da VSL (YouTube ID ybfEnAArulE preservado) */}
             <div
-              className={`mx-auto max-w-5xl reveal-init stagger-delay-1 ${vslInView ? "reveal-visible" : ""
+              className={`mx-auto mt-7 sm:mt-9 max-w-5xl reveal-init stagger-delay-2 ${vslInView ? "reveal-visible" : ""
                 }`}
             >
               <VslVideoPlayer
                 videoId="ybfEnAArulE"
-                title="NC CRM — Apresentação Completa"
+                title="NC CRM — Apresentação Oficial"
               />
             </div>
 
-            <div className="mx-auto mt-14 sm:mt-16 max-w-3xl text-center">
-              <div className={`reveal-init stagger-delay-2 ${vslInView ? "reveal-visible" : ""}`}>
-                <SectionBadge>Apresentação Exclusiva</SectionBadge>
-              </div>
-
+            {/* Bloco Pós-VSL: Transição Natural para a Oferta de 7 Dias Grátis */}
+            <div className="mx-auto mt-12 sm:mt-14 max-w-3xl text-center">
               <h2
-                className={`mt-4 font-display font-semibold text-3xl sm:text-4xl md:text-5xl tracking-tight text-white reveal-init stagger-delay-2 ${vslInView ? "reveal-visible" : ""
+                className={`font-display font-semibold text-[clamp(1.75rem,3.4vw,2.9rem)] leading-[1.12] tracking-[-0.025em] text-white reveal-init stagger-delay-2 ${vslInView ? "reveal-visible" : ""
                   }`}
               >
                 Veja como o NC CRM transforma{" "}
@@ -501,26 +552,31 @@ function Index() {
               </h2>
 
               <p
-                className={`mt-4 font-sans text-sm sm:text-base leading-relaxed text-muted-foreground reveal-init stagger-delay-3 ${vslInView ? "reveal-visible" : ""
+                className={`mt-4 font-sans text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] reveal-init stagger-delay-3 ${vslInView ? "reveal-visible" : ""
                   }`}
               >
-                Entenda na prática como acelerar suas respostas e organizar cada negociação.
+                Entenda na prática como acelerar suas respostas, qualificar compradores e organizar cada negociação.
               </p>
+
+              <div
+                className={`mt-7 flex flex-col items-center justify-center gap-3 reveal-init stagger-delay-4 ${vslInView ? "reveal-visible" : ""
+                  }`}
+              >
+                <TrialCtaButton
+                  position="hero"
+                  label="QUERO MEUS 7 DIAS GRÁTIS"
+                  className="h-12 sm:h-14 px-7 text-xs sm:text-sm font-semibold"
+                />
+                <span className="text-xs text-[var(--text-muted)]">
+                  {SHOW_FUTURE_QUIZ_MICROCOPY
+                    ? "Responda algumas perguntas e receba também nosso material exclusivo de inteligência comercial."
+                    : "Ativação assistida dos seus 7 dias gratuitos pelo WhatsApp."}
+                </span>
+              </div>
             </div>
 
-            <div
-              className={`mt-8 flex flex-col items-center justify-center gap-3 reveal-init stagger-delay-4 ${vslInView ? "reveal-visible" : ""
-                }`}
-            >
-              <TrialCtaButton
-                position="hero"
-                label="TESTAR GRÁTIS POR 7 DIAS"
-                className="h-13 sm:h-14 px-7 text-xs sm:text-sm font-semibold tracking-wider"
-              />
-            </div>
-
-            {/* Vídeo Real do CRM (IA em Ação) mantido abaixo da VSL */}
-            <div className="mx-auto mt-16 sm:mt-20 max-w-5xl">
+            {/* Vídeo Real do CRM (IA em Ação) mantido intacto abaixo da VSL */}
+            <div className="mx-auto mt-14 sm:mt-18 max-w-5xl border-t border-white/8 pt-12 sm:pt-14">
               <HeroVideoPlayer />
             </div>
           </Container>
