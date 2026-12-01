@@ -10,9 +10,9 @@ import {
 } from "@/features/quiz/storage";
 import {
   buildQuizPreviewUrl,
-  normalizeInstagramHandle,
   sanitizeAttributionFromSearch,
-} from "@/features/quiz/schemas";
+} from "@/features/quiz/attribution";
+import { normalizeInstagramHandle } from "@/features/quiz/schemas";
 import { DemoSubmissionAdapter } from "@/features/quiz/submissionAdapter";
 import { resolveCommercialExperience } from "@/config/leadMagnet";
 import { getOfficialWhatsAppTrialUrl } from "@/config/platform";
@@ -156,7 +156,7 @@ describe("NC Intelligence Quiz Engine (Phase 04A)", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("heading", {
-          name: "Simulação de qualificação concluída.",
+          name: /Sua próxima evolução comercial/i,
         })
       ).toBeTruthy();
     });
@@ -193,7 +193,7 @@ describe("NC Intelligence Quiz Engine (Phase 04A)", () => {
     );
     expect(loadQuizProgress()).toBeNull();
 
-    // Valid categorical progress
+    // Valid categorical progress (UTMs kept in memory, never persisted in storage)
     saveQuizProgress({
       version: 1,
       step: 3,
@@ -202,7 +202,6 @@ describe("NC Intelligence Quiz Engine (Phase 04A)", () => {
         monthly_sales: "11_to_20",
       },
       origin: "lead_magnet",
-      utms: { utm_source: "meta" },
     });
 
     render(<QuizEngine autoAdvanceDelayMs={0} />);

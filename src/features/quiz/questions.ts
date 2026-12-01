@@ -119,24 +119,140 @@ export const CATEGORICAL_STEPS = [
   STEP_4_CHALLENGE,
 ] as const;
 
-const CHALLENGE_RECOMMENDATIONS: Record<PrimaryChallengeId, string> = {
-  slow_response:
-    "Avaliar a cobertura do primeiro atendimento no WhatsApp e compreender como a inteligência artificial pode auxiliar a resposta inicial.",
-  many_leads_low_sales:
-    "Revisar a triagem comercial e a consistência do acompanhamento para aproveitar melhor os contatos que já chegam à loja.",
-  qualification_difficulty:
-    "Estruturar a coleta inicial de informações sobre veículo de interesse, entrada, forma de pagamento e carro na troca.",
-  lost_followup:
-    "Organizar as oportunidades em um funil comercial por etapas e estabelecer uma rotina clara de acompanhamento dos retornos.",
-  team_visibility:
-    "Centralizar o histórico das conversas e acompanhar os indicadores disponíveis no painel de gestão comercial da equipe.",
-  disorganized_process:
-    "Reunir conversas, dados do comprador e etapas da negociação em um único funil visual para dar previsibilidade ao time.",
-  need_more_leads:
-    "Antes de ampliar o investimento em aquisição de tráfego, estruturar o atendimento e o funil para extrair mais resultado dos contatos recebidos.",
-  scale_sales:
-    "Padronizar o primeiro atendimento com IA e organizar o funil para que a equipe comercial absorva mais negociações com contexto.",
+export interface ChallengeRecommendationDetail {
+  priorityTitle: string;
+  context: string;
+  actions: readonly [string, string, string];
+  crmConnection: string;
+  nextStep: string;
+}
+
+export const CHALLENGE_RECOMMENDATION_DETAILS: Record<
+  PrimaryChallengeId,
+  ChallengeRecommendationDetail
+> = {
+  slow_response: {
+    priorityTitle: "Melhorar a velocidade e a cobertura do primeiro atendimento.",
+    context:
+      "Quando o comprador demora para receber uma resposta inicial, a atenção tende a se dispersar para outras opções do mercado.",
+    actions: [
+      "Avaliar o tempo de resposta da equipe.",
+      "Definir responsabilidades para horários de menor cobertura.",
+      "Padronizar a coleta inicial de informações.",
+    ],
+    crmConnection:
+      "A inteligência artificial pode auxiliar o primeiro atendimento e preparar o contexto para a equipe comercial.",
+    nextStep:
+      "Estruturar um primeiro atendimento imediato conectado ao WhatsApp antes da passagem para o vendedor.",
+  },
+  many_leads_low_sales: {
+    priorityTitle: "Melhorar o aproveitamento das oportunidades existentes.",
+    context:
+      "Gerar volume de contatos sem acompanhamento estruturado reduz a conversão dos compradores que já chegam à loja.",
+    actions: [
+      "Acompanhar as etapas da negociação.",
+      "Identificar contatos sem continuidade.",
+      "Avaliar a qualidade da qualificação inicial.",
+    ],
+    crmConnection:
+      "O NC CRM pode auxiliar na organização e visualização das oportunidades comerciais.",
+    nextStep:
+      "Centralizar cada lead em um funil por etapas para enxergar onde as negociações estão parando.",
+  },
+  qualification_difficulty: {
+    priorityTitle: "Estruturar a coleta de informações comerciais.",
+    context:
+      "Sem levantar os dados essenciais logo no início, o vendedor gasta tempo repetindo perguntas básicas antes de negociar.",
+    actions: [
+      "Identificar o veículo de interesse.",
+      "Levantar condições de pagamento e entrada.",
+      "Verificar possibilidade de veículo usado na troca.",
+    ],
+    crmConnection:
+      "A inteligência artificial pode auxiliar a coleta inicial dessas informações e entregar contexto ao vendedor.",
+    nextStep:
+      "Padronizar a triagem inicial no WhatsApp para que a equipe comercial receba a ficha já contextualizada.",
+  },
+  lost_followup: {
+    priorityTitle: "Organizar a continuidade das negociações.",
+    context:
+      "Sem visibilidade clara de quem precisa de retorno, compradores interessados acabam esquecidos no meio do atendimento diário.",
+    actions: [
+      "Definir uma rotina de acompanhamento.",
+      "Identificar oportunidades sem retorno.",
+      "Organizar responsabilidades e próximos contatos.",
+    ],
+    crmConnection:
+      "O funil do NC CRM pode auxiliar na visualização das oportunidades que precisam de acompanhamento.",
+    nextStep:
+      "Acompanhar diariamente as colunas do funil para priorizar contatos em aberto e retornos pendentes.",
+  },
+  team_visibility: {
+    priorityTitle: "Aumentar a visibilidade da operação comercial.",
+    context:
+      "Quando os atendimentos ficam dispersos em aparelhos individuais, o gestor perde clareza sobre o andamento real das vendas.",
+    actions: [
+      "Organizar responsabilidades.",
+      "Acompanhar a evolução das negociações.",
+      "Revisar os indicadores efetivamente disponíveis.",
+    ],
+    crmConnection:
+      "O painel de gestão do NC CRM pode auxiliar no acompanhamento das informações comerciais.",
+    nextStep:
+      "Reunir o histórico de conversas e as oportunidades da equipe em um único painel compartilhado.",
+  },
+  disorganized_process: {
+    priorityTitle: "Centralizar informações e oportunidades.",
+    context:
+      "Informações espalhadas entre conversas e anotações manuais geram retrabalho e falhas na passagem de bastão.",
+    actions: [
+      "Evitar informações dispersas entre diferentes canais.",
+      "Estabelecer etapas claras de atendimento.",
+      "Organizar o contexto das negociações.",
+    ],
+    crmConnection:
+      "O CRM pode auxiliar na centralização e organização das informações relevantes.",
+    nextStep:
+      "Adotar um fluxo único do primeiro contato ao atendimento humano com registro na ficha da oportunidade.",
+  },
+  need_more_leads: {
+    priorityTitle: "Preparar a operação para aproveitar novos compradores.",
+    context:
+      "Ampliar o volume de contatos exige que o atendimento e o funil estejam prontos para responder e acompanhar cada interessado.",
+    actions: [
+      "Avaliar a estratégia de aquisição.",
+      "Verificar a capacidade de atendimento.",
+      "Estruturar o acompanhamento das novas oportunidades.",
+    ],
+    crmConnection:
+      "O CRM pode ajudar a organizar os leads recebidos e estruturar o atendimento da equipe comercial.",
+    nextStep:
+      "Garantir que os contatos recebidos pela loja sejam atendidos e organizados antes de escalar o investimento.",
+  },
+  scale_sales: {
+    priorityTitle: "Estruturar processos comerciais replicáveis.",
+    context:
+      "Crescer em volume de vendas depende de dividir bem o atendimento inicial da negociação conduzida pelo vendedor.",
+    actions: [
+      "Padronizar o atendimento inicial.",
+      "Definir responsabilidades entre atendimento e negociação.",
+      "Melhorar a organização das oportunidades.",
+    ],
+    crmConnection:
+      "O NC CRM com IA pode auxiliar uma operação comercial mais estruturada.",
+    nextStep:
+      "Conectar o atendimento inicial com IA ao funil da equipe para ganhar consistência comercial.",
+  },
 };
+
+export function getChallengeRecommendation(
+  challengeId: PrimaryChallengeId | null
+): ChallengeRecommendationDetail {
+  if (!challengeId) {
+    return CHALLENGE_RECOMMENDATION_DETAILS.disorganized_process;
+  }
+  return CHALLENGE_RECOMMENDATION_DETAILS[challengeId];
+}
 
 function findLabel<TId extends string>(
   step: QuizCategoricalStepDefinition<
@@ -157,6 +273,7 @@ export function buildQuizSegmentation(
   answers: QuizCategoricalAnswers
 ): QuizSegmentationSummary {
   const challengeId = answers.primary_commercial_challenge ?? null;
+  const recommendation = getChallengeRecommendation(challengeId);
 
   return {
     roleLabel: findLabel(STEP_1_ROLE, answers.professional_role),
@@ -164,8 +281,6 @@ export function buildQuizSegmentation(
     inventorySizeLabel: findLabel(STEP_3_INVENTORY, answers.inventory_size),
     challengeLabel: findLabel(STEP_4_CHALLENGE, answers.primary_commercial_challenge),
     challengeId,
-    practicalRecommendation: challengeId
-      ? CHALLENGE_RECOMMENDATIONS[challengeId]
-      : "Estruturar o atendimento inicial e organizar as etapas do funil comercial da loja.",
+    practicalRecommendation: recommendation.crmConnection,
   };
 }

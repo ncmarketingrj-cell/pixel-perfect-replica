@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { QUIZ_ORIGINS, UTM_KEYS, type QuizOrigin, type UtmAttribution } from "./types";
+import { QUIZ_ORIGINS } from "./types";
 
 export const professionalRoleSchema = z.enum([
   "owner",
@@ -118,50 +118,6 @@ export const persistedQuizProgressSchema = z.object({
     primary_commercial_challenge: primaryChallengeSchema.optional(),
   }),
   origin: z.enum(QUIZ_ORIGINS),
-  utms: z
-    .object({
-      utm_source: z.string().max(64).optional(),
-      utm_medium: z.string().max(64).optional(),
-      utm_campaign: z.string().max(64).optional(),
-      utm_content: z.string().max(64).optional(),
-      utm_term: z.string().max(64).optional(),
-    })
-    .default({}),
 });
 
 export type PersistedQuizProgress = z.infer<typeof persistedQuizProgressSchema>;
-
-const SAFE_UTM_VALUE_REGEX = /^[a-zA-Z0-9._\-\s/+]{1,64}$/;
-
-export function sanitizeAttributionFromSearch(search: string): {
-  origin: QuizOrigin;
-  utms: UtmAttribution;
-} {
-  const params = new URLSearchParams(search);
-  const rawOrigin = params.get("src") ?? params.get("origin") ?? "";
-  const origin: QuizOrigin = (QUIZ_ORIGINS as readonly string[]).includes(rawOrigin)
-    ? (rawOrigin as QuizOrigin)
-    : "direct";
-
-  const utms: UtmAttribution = {};
-  for (const key of UTM_KEYS) {
-    const raw = params.get(key)?.trim();
-    if (raw && SAFE_UTM_VALUE_REGEX.test(raw)) {
-      utms[key] = raw.slice(0, 64);
-    }
-  }
-
-  return { origin, utms };
-}
-
-export function buildQuizPreviewUrl(origin: QuizOrigin, currentSearch = ""): string {
-  const { utms } = sanitizeAttributionFromSearch(currentSearch);
-  const next = new URLSearchParams();
-  next.set("preview", "nc2");
-  next.set("src", origin);
-  for (const key of UTM_KEYS) {
-    const value = utms[key];
-    if (value) next.set(key, value);
-  }
-  return `/diagnostico?${next.toString()}`;
-}

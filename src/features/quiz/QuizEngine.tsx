@@ -6,7 +6,7 @@ import {
   buildQuizSegmentation,
   CATEGORICAL_STEPS,
 } from "./questions";
-import { sanitizeAttributionFromSearch } from "./schemas";
+import { sanitizeAttributionFromSearch } from "./attribution";
 import {
   clearQuizProgress,
   loadQuizProgress,
@@ -19,7 +19,7 @@ import {
 import { QuizProgress } from "./QuizProgress";
 import { QuizOption } from "./QuizOption";
 import { QuizContactStep } from "./QuizContactStep";
-import { QuizPreviewCompletion } from "./QuizPreviewCompletion";
+import { QuizCompletionView } from "./QuizCompletionView";
 import type {
   CategoricalQuestionKey,
   QuizCategoricalAnswers,
@@ -153,6 +153,7 @@ export function QuizEngine({
     submissionResult: null,
   });
 
+  const [contactValidated, setContactValidated] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const advanceTimerRef = useRef<number | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -171,7 +172,7 @@ export function QuizEngine({
           step: saved.step,
           answers: saved.answers,
           origin: urlAttr.origin !== "direct" ? urlAttr.origin : saved.origin,
-          utms: Object.keys(urlAttr.utms).length > 0 ? urlAttr.utms : saved.utms,
+          utms: urlAttr.utms,
         },
       });
     } else {
@@ -188,7 +189,7 @@ export function QuizEngine({
     hasHydratedRef.current = true;
   }, [initialSearch]);
 
-  // Persiste apenas respostas categóricas (Etapas 1–4) e etapa recuperável
+  // Persiste apenas respostas categóricas (Etapas 1–4) e etapa recuperável (sem UTMs nem PII)
   useEffect(() => {
     if (!hasHydratedRef.current) return;
     if (state.status === "preview_completed") {
@@ -200,9 +201,8 @@ export function QuizEngine({
       step: state.step,
       answers: state.answers,
       origin: state.origin,
-      utms: state.utms,
     });
-  }, [state.step, state.answers, state.origin, state.utms, state.status]);
+  }, [state.step, state.answers, state.origin, state.status]);
 
   // Limpa timer de avanço ao desmontar
   useEffect(() => {
@@ -256,6 +256,7 @@ export function QuizEngine({
       advanceTimerRef.current = null;
     }
     clearQuizProgress();
+    setContactValidated(false);
     setConfirmReset(false);
     dispatch({ type: "RESET" });
   };
@@ -273,6 +274,7 @@ export function QuizEngine({
       return;
     }
 
+    setContactValidated(true);
     dispatch({ type: "START_SUBMIT" });
     const result = await submissionAdapter.submit({
       answers: {
@@ -291,6 +293,11 @@ export function QuizEngine({
   };
 
   const answeredCount = countAnswered(state.answers);
+  const canRenderCompletion =
+    state.status === "preview_completed" &&
+    state.submissionResult?.status === "demo_only" &&
+    answeredCount === 4 &&
+    contactValidated;
   const currentCategoricalStep =
     state.step <= 4 ? CATEGORICAL_STEPS[state.step - 1] : undefined;
   const segmentation = buildQuizSegmentation(state.answers);
@@ -384,11 +391,10 @@ export function QuizEngine({
                     : `Etapa ${state.step} de 5.`}
                 </div>
 
-                {state.status === "preview_completed" && state.submissionResult ? (
-                  <QuizPreviewCompletion
+                {canRenderCompletion && state.submissionResult ? (
+                  <QuizCompletionView
                     segmentation={segmentation}
                     submissionResult={state.submissionResult}
-                    origin={state.origin}
                     onRestart={handleRestart}
                   />
                 ) : currentCategoricalStep ? (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Compass, Layers, Sparkles } from "lucide-react";
 import { DUAL_BENEFIT_CONFIG, LEAD_MAGNET_CONFIG } from "@/config/leadMagnet";
-import { buildQuizPreviewUrl } from "@/features/quiz/schemas";
+import { buildQuizPreviewUrl } from "@/features/quiz/attribution";
 import { useInView } from "@/hooks/use-in-view";
 
 interface DualBenefitSummaryProps {
