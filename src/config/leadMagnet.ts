@@ -38,6 +38,7 @@ export interface LeadMagnetConfig {
 
 export interface CommercialExperienceState {
   mode: CommercialExperienceMode;
+  enableQuizRedirect: boolean;
   showLeadMagnetSection: boolean;
   showDualBenefit: boolean;
   showFutureQuizMicrocopy: boolean;
@@ -45,6 +46,22 @@ export interface CommercialExperienceState {
   allowQuizRoute: boolean;
   isPreviewMode: boolean;
 }
+
+/**
+ * Contrato de prontidão exigido antes de ativar o modo mandatory_quiz em produção.
+ * Todos os itens devem ser verdadeiros e aprovados antes da virada comercial.
+ */
+export const MANDATORY_QUIZ_READINESS = {
+  activateMandatoryQuiz: false,
+  quizHomologated: false,
+  leadMagnetAvailable: false,
+  leadInfraAuthorized: false,
+  privacyReviewed: false,
+  commercialApproved: false,
+} as const;
+
+export const QUIZ_CTA_MICROCOPY =
+  "Responda algumas perguntas rápidas para solicitar seu teste gratuito e acessar nosso material exclusivo.";
 
 export const LEAD_MAGNET_CONFIG: LeadMagnetConfig = {
   id: "nc-radar-comercial",
@@ -142,6 +159,7 @@ export function resolveCommercialExperience(
   if (hasLocalPreviewParam) {
     return {
       mode: "local_preview",
+      enableQuizRedirect: true,
       showLeadMagnetSection: true,
       showDualBenefit: true,
       showFutureQuizMicrocopy: true,
@@ -153,6 +171,7 @@ export function resolveCommercialExperience(
 
   return {
     mode: "current_live",
+    enableQuizRedirect: false,
     showLeadMagnetSection: false,
     showDualBenefit: false,
     showFutureQuizMicrocopy: false,

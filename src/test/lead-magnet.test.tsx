@@ -9,6 +9,7 @@ import {
   DualBenefitSummary,
   LeadMagnetSection,
 } from "@/components/landing/LeadMagnetSection";
+import { TrialProvider } from "@/components/landing/TrialModal";
 
 describe("Lead Magnet & Dual-Benefit Configuration", () => {
   it("keeps provisional modules disabled in production even if preview query param is present", () => {
@@ -51,7 +52,12 @@ describe("Lead Magnet & Dual-Benefit Configuration", () => {
     });
     expect(disabledBtn.hasAttribute("disabled")).toBe(true);
 
-    const { container: preview } = render(<LeadMagnetSection isPreviewMode />);
+    const previewExp = resolveCommercialExperience("?preview=nc2", true);
+    const { container: preview } = render(
+      <TrialProvider experience={previewExp}>
+        <LeadMagnetSection isPreviewMode />
+      </TrialProvider>
+    );
     expect(preview.querySelectorAll('a[href*="wa.me"]')).toHaveLength(0);
     const previewLink = preview.querySelector('a[href*="/diagnostico"]');
     expect(previewLink?.getAttribute("href")).toContain("preview=nc2");

@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Compass, Layers, Sparkles } from "lucide-react";
 import { DUAL_BENEFIT_CONFIG, LEAD_MAGNET_CONFIG } from "@/config/leadMagnet";
-import { buildQuizPreviewUrl } from "@/features/quiz/attribution";
+import { TrialCtaButton } from "@/components/landing/TrialModal";
 import { useInView } from "@/hooks/use-in-view";
 
 interface DualBenefitSummaryProps {
@@ -53,13 +52,6 @@ interface LeadMagnetSectionProps {
 
 export function LeadMagnetSection({ isPreviewMode = false }: LeadMagnetSectionProps) {
   const { ref, isInView } = useInView<HTMLElement>({ threshold: 0.1 });
-  const [quizHref, setQuizHref] = useState("/diagnostico?preview=nc2&src=lead_magnet");
-
-  useEffect(() => {
-    if (isPreviewMode && typeof window !== "undefined") {
-      setQuizHref(buildQuizPreviewUrl("lead_magnet", window.location.search));
-    }
-  }, [isPreviewMode]);
 
   return (
     <section
@@ -221,16 +213,14 @@ export function LeadMagnetSection({ isPreviewMode = false }: LeadMagnetSectionPr
             {/* Duplo Benefício (CRM Principal + Isca Complementar) */}
             <DualBenefitSummary />
 
-            {/* CTA da Isca: navega para /diagnostico exclusivamente em preview local */}
+            {/* CTA da Isca: navega para /diagnostico via TrialCtaButton em preview local */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               {isPreviewMode ? (
-                <a
-                  href={quizHref}
-                  className="inline-flex h-12 sm:h-13 items-center justify-center gap-2 rounded-xl bg-[var(--primary-cta)] px-6 font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.04em] text-white shadow-glow btn-interaction hover:bg-[var(--primary-cta-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0d]"
-                >
-                  <span>QUERO LIBERAR MEUS BENEFÍCIOS</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </a>
+                <TrialCtaButton
+                  position="lead_magnet"
+                  label="QUERO LIBERAR MEUS BENEFÍCIOS"
+                  className="h-12 sm:h-13 px-6 text-xs sm:text-sm font-semibold"
+                />
               ) : (
                 <button
                   type="button"

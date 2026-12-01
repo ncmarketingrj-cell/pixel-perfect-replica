@@ -1,23 +1,71 @@
-import React, { createContext, useContext, type ReactNode } from "react";
+import React, { createContext, useContext, useState, type ReactNode } from "react";
 import {
   CRM_CONFIG,
   getOfficialWhatsAppTrialUrl,
   openOfficialWhatsAppTrial,
 } from "@/config/platform";
+import {
+  resolveCommercialExperience,
+  type CommercialExperienceState,
+} from "@/config/leadMagnet";
+import { buildQuizPreviewUrl } from "@/features/quiz/attribution";
+import { QUIZ_ORIGINS, type QuizOrigin } from "@/features/quiz/types";
 import { trackEvent, type CtaPosition } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
+
+export type CommercialCtaTarget =
+  | { kind: "external_whatsapp"; href: string; origin: QuizOrigin }
+  | { kind: "internal_quiz"; href: string; origin: QuizOrigin };
+
+export function mapCtaPositionToQuizOrigin(position: CtaPosition): QuizOrigin {
+  if ((QUIZ_ORIGINS as readonly string[]).includes(position)) {
+    return position as QuizOrigin;
+  }
+  return "direct";
+}
+
+/**
+ * Função pura de resolução de destino comercial com base no modo efetivo.
+ */
+export function resolveCommercialCtaTarget(
+  position: CtaPosition,
+  experience: CommercialExperienceState,
+  currentSearch = ""
+): CommercialCtaTarget {
+  const origin = mapCtaPositionToQuizOrigin(position);
+  if (experience.enableQuizRedirect) {
+    return {
+      kind: "internal_quiz",
+      href: buildQuizPreviewUrl(origin, currentSearch),
+      origin,
+    };
+  }
+  return {
+    kind: "external_whatsapp",
+    href: getOfficialWhatsAppTrialUrl(),
+    origin,
+  };
+}
 
 interface TrialContextType {
   openTrial: (position?: CtaPosition) => void;
   closeTrial: () => void;
   whatsAppUrl: string;
+  experience: CommercialExperienceState;
+  resolveCtaTarget: (position: CtaPosition) => CommercialCtaTarget;
+  onNavigateInternal?: ((href: string) => void) | undefined;
 }
+
+const DEFAULT_EXPERIENCE = resolveCommercialExperience("", false);
 
 const TrialContext = createContext<TrialContextType>({
   openTrial: () => {},
   closeTrial: () => {},
   whatsAppUrl: getOfficialWhatsAppTrialUrl(),
+  experience: DEFAULT_EXPERIENCE,
+  resolveCtaTarget: (position) =>
+    resolveCommercialCtaTarget(position, DEFAULT_EXPERIENCE, ""),
 });
 
 export const useTrial = () => useContext(TrialContext);
@@ -50,18 +98,59 @@ export function buildTrialWhatsAppMessage(data?: TrialFormData): string {
   return lines.join("\n");
 }
 
-export function TrialProvider({ children }: { children: ReactNode }) {
+interface TrialProviderProps {
+  children: ReactNode;
+  experience?: CommercialExperienceState;
+  onNavigateInternal?: (href: string) => void;
+}
+
+export function TrialProvider({
+  children,
+  experience = DEFAULT_EXPERIENCE,
+  onNavigateInternal,
+}: TrialProviderProps) {
   const whatsAppUrl = getOfficialWhatsAppTrialUrl();
+  const [clientSearch] = useState(() =>
+    typeof window !== "undefined" ? window.location.search : ""
+  );
+
+  const resolveCtaTarget = (position: CtaPosition): CommercialCtaTarget => {
+    const search =
+      typeof window !== "undefined" ? window.location.search : clientSearch;
+    return resolveCommercialCtaTarget(position, experience, search);
+  };
 
   const openTrial = (pos: CtaPosition = "hero") => {
-    trackEvent("click_trial_cta", { position: pos });
+    const target = resolveCtaTarget(pos);
+    trackEvent(
+      "click_trial_cta",
+      { position: pos, destination: target.kind },
+      { isDemonstrative: experience.isPreviewMode }
+    );
+    if (target.kind === "internal_quiz") {
+      if (onNavigateInternal) {
+        onNavigateInternal(target.href);
+      } else if (typeof window !== "undefined") {
+        window.location.assign(target.href);
+      }
+      return;
+    }
     openOfficialWhatsAppTrial();
   };
 
   const closeTrial = () => {};
 
   return (
-    <TrialContext.Provider value={{ openTrial, closeTrial, whatsAppUrl }}>
+    <TrialContext.Provider
+      value={{
+        openTrial,
+        closeTrial,
+        whatsAppUrl,
+        experience,
+        resolveCtaTarget,
+        onNavigateInternal,
+      }}
+    >
       {children}
     </TrialContext.Provider>
   );
@@ -72,24 +161,44 @@ export function TrialCtaButton({
   position = "hero",
   className = "",
   variant = "primary",
+  onAfterClick,
 }: {
   label?: string;
   position?: CtaPosition;
   className?: string;
   variant?: "primary" | "secondary" | "outline";
+  onAfterClick?: () => void;
 }) {
-  const { whatsAppUrl, openTrial } = useTrial();
+  const { experience, resolveCtaTarget, onNavigateInternal } = useTrial();
+  const target = resolveCtaTarget(position);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    trackEvent("click_trial_cta", { position });
+    trackEvent(
+      "click_trial_cta",
+      { position, destination: target.kind },
+      { isDemonstrative: experience.isPreviewMode }
+    );
+    if (target.kind === "internal_quiz" && onNavigateInternal) {
+      e.preventDefault();
+      onNavigateInternal(target.href);
+    }
+    onAfterClick?.();
   };
+
+  const linkProps =
+    target.kind === "internal_quiz"
+      ? { href: target.href }
+      : {
+          href: target.href,
+          target: "_blank" as const,
+          rel: "noopener noreferrer",
+        };
 
   if (variant === "outline") {
     return (
       <a
-        href={whatsAppUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...linkProps}
+        data-cta-position={position}
         onClick={handleClick}
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 font-sans text-xs sm:text-sm font-semibold text-white/95 btn-interaction hover:bg-white/10 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] cursor-pointer whitespace-nowrap",
@@ -104,9 +213,8 @@ export function TrialCtaButton({
   if (variant === "secondary") {
     return (
       <a
-        href={whatsAppUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...linkProps}
+        data-cta-position={position}
         onClick={handleClick}
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#141417] px-6 font-sans text-xs sm:text-sm font-semibold text-white btn-interaction hover:bg-white/10 hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] cursor-pointer whitespace-nowrap",
@@ -121,9 +229,8 @@ export function TrialCtaButton({
 
   return (
     <a
-      href={whatsAppUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...linkProps}
+      data-cta-position={position}
       onClick={handleClick}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary-cta)] px-6 sm:px-7 font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.04em] text-white shadow-glow btn-interaction hover:bg-[var(--primary-cta-hover)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] cursor-pointer whitespace-nowrap",

@@ -13,7 +13,8 @@ import {
 import kanbanRealImg from "@/assets/real-crm-kanban.jpg";
 import dashboardRealImg from "@/assets/real-crm-dashboard.png";
 import conversasRealImg from "@/assets/real-crm-conversas.png";
-import { TrialCtaButton } from "./TrialModal";
+import { QUIZ_CTA_MICROCOPY } from "@/config/leadMagnet";
+import { TrialCtaButton, useTrial } from "./TrialModal";
 import {
   Dialog,
   DialogContent,
@@ -121,6 +122,7 @@ const PLATFORM_TABS: PlatformTabItem[] = [
 const TAB_ORDER: PlatformTabId[] = ["kanban", "dashboard", "ia"];
 
 export function InteractivePlatformTabs() {
+  const { experience } = useTrial();
   const [activeTab, setActiveTab] = useState<PlatformTabId>("kanban");
   const [zoomOpen, setZoomOpen] = useState(false);
   const tabRefs = useRef<Record<PlatformTabId, HTMLButtonElement | null>>({
@@ -368,7 +370,9 @@ export function InteractivePlatformTabs() {
           className="h-12 sm:h-13 px-7 text-xs sm:text-sm font-semibold"
         />
         <span className="text-xs text-[var(--text-muted)]">
-          Liberação rápida dos seus 7 dias grátis pelo WhatsApp.
+          {experience.showFutureQuizMicrocopy
+            ? QUIZ_CTA_MICROCOPY
+            : "Liberação rápida dos seus 7 dias grátis pelo WhatsApp."}
         </span>
       </div>
     </div>

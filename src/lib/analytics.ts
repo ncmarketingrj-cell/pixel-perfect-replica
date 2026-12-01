@@ -12,10 +12,15 @@ declare global {
 export type CtaPosition =
   | "hero"
   | "header"
+  | "header_mobile"
+  | "vsl"
   | "features"
+  | "ai_section"
+  | "lead_magnet"
   | "sobre"
   | "final"
   | "footer"
+  | "direct"
   | "ecossistema"
   | "metodo"
   | "header_phone"
@@ -25,6 +30,12 @@ export type AnalyticsEvent =
   | "page_view"
   | "cta_click"
   | "click_trial_cta"
+  | "quiz_start"
+  | "quiz_step_complete"
+  | "quiz_complete"
+  | "lead_magnet_click"
+  | "whatsapp_qualified_click"
+  | "paid_offer_click"
   | "form_open"
   | "form_start"
   | "form_step_complete"
@@ -32,6 +43,13 @@ export type AnalyticsEvent =
   | "generate_lead"
   | "whatsapp_click"
   | "whatsapp_redirect";
+
+export interface TrackEventOptions {
+  /**
+   * Em modo de homologação (local_preview), impede disparo de pixels externos (GA4/Meta).
+   */
+  isDemonstrative?: boolean;
+}
 
 export function getUtmParams(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -51,7 +69,8 @@ export function getUtmParams(): Record<string, string> {
 
 export function trackEvent(
   eventName: AnalyticsEvent,
-  params: Record<string, any> = {}
+  params: Record<string, any> = {},
+  options: TrackEventOptions = {}
 ) {
   if (typeof window === "undefined") return;
 
@@ -62,6 +81,13 @@ export function trackEvent(
     ...utms,
     timestamp: new Date().toISOString(),
   };
+
+  if (options.isDemonstrative) {
+    if (import.meta.env.DEV) {
+      console.debug(`[Analytics Demo - No External Dispatch] ${eventName}:`, eventPayload);
+    }
+    return;
+  }
 
   // 1. Google Analytics 4 (GA4) / Google Tag Manager (GTM)
   if (typeof window.gtag === "function") {

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Fragment, useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -48,6 +48,7 @@ import {
 import { LegalModals, type LegalModalType } from "@/components/landing/LegalModals";
 import {
   FUTURE_QUIZ_FAQ_ITEMS,
+  QUIZ_CTA_MICROCOPY,
   resolveCommercialExperience,
   type CommercialExperienceState,
 } from "@/config/leadMagnet";
@@ -192,6 +193,7 @@ function Index() {
   const { ref: ofertaRef, isInView: ofertaInView } = useInView<HTMLElement>({ threshold: 0.1 });
   const { ref: faqRef, isInView: faqInView } = useInView<HTMLElement>({ threshold: 0.1 });
 
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [activeAiStep, setActiveAiStep] = useState<string>("01");
@@ -204,14 +206,31 @@ function Index() {
     );
   }, []);
 
-  const visibleFaqItems = commercialExperience.showFutureFaqItems
-    ? [...faqItems, ...FUTURE_QUIZ_FAQ_ITEMS]
+  const baseFaqItems = commercialExperience.showFutureFaqItems
+    ? faqItems.map((item, idx) =>
+        idx === 5
+          ? {
+              ...item,
+              answer:
+                "Basta clicar em qualquer botão desta página para concluir a qualificação rápida em 5 etapas. Ao finalizar, você acessa a página de conclusão com o material gratuito e o direcionamento para falar com nossa consultora Renata.",
+            }
+          : item
+      )
     : faqItems;
+
+  const visibleFaqItems = commercialExperience.showFutureFaqItems
+    ? [...baseFaqItems, ...FUTURE_QUIZ_FAQ_ITEMS.slice(1)]
+    : baseFaqItems;
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <TrialProvider>
+    <TrialProvider
+      experience={commercialExperience}
+      onNavigateInternal={(href) => {
+        void router.navigate({ href });
+      }}
+    >
       {/* 1. HEADER PREMIUM — NC INTELLIGENCE */}
       <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-[#080808]/92 backdrop-blur-xl">
         <Container className="flex h-16 sm:h-20 items-center justify-between gap-3">
@@ -316,8 +335,9 @@ function Index() {
 
             <div className="pt-2">
               <TrialCtaButton
-                position="header"
+                position="header_mobile"
                 label="QUERO MEUS 7 DIAS GRÁTIS"
+                onAfterClick={closeMobileMenu}
                 className="w-full h-12 text-xs font-semibold"
               />
             </div>
@@ -381,6 +401,11 @@ function Index() {
               <div className="hero-seq-badge inline-flex items-center gap-2 rounded-full border border-[var(--border-accent)] bg-[#141417]/90 px-3.5 py-1.5 text-[11px] sm:text-xs font-mono tracking-[0.06em] text-white/95 backdrop-blur-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
                 <span>CRM AUTOMOTIVO COM INTELIGÊNCIA ARTIFICIAL</span>
+                {commercialExperience.isPreviewMode && (
+                  <span className="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] text-primary">
+                    HOMOLOGAÇÃO
+                  </span>
+                )}
               </div>
 
               {/* Headline Principal Preservada */}
@@ -582,13 +607,13 @@ function Index() {
                   }`}
               >
                 <TrialCtaButton
-                  position="hero"
+                  position="vsl"
                   label="QUERO MEUS 7 DIAS GRÁTIS"
                   className="h-12 sm:h-14 px-7 text-xs sm:text-sm font-semibold"
                 />
                 <span className="text-xs text-[var(--text-muted)]">
                   {commercialExperience.showFutureQuizMicrocopy
-                    ? "Responda algumas perguntas e receba também nosso material exclusivo."
+                    ? QUIZ_CTA_MICROCOPY
                     : "Ativação assistida dos seus 7 dias gratuitos pelo WhatsApp."}
                 </span>
               </div>
@@ -799,12 +824,14 @@ function Index() {
 
                 <div className="pt-1">
                   <TrialCtaButton
-                    position="features"
+                    position="ai_section"
                     label="QUERO MEUS 7 DIAS GRÁTIS"
                     className="w-full h-12 sm:h-13 text-xs sm:text-sm font-semibold"
                   />
                   <p className="text-xs text-[var(--text-muted)] text-center mt-2">
-                    Ativação rápida dos seus 7 dias gratuitos pelo WhatsApp.
+                    {commercialExperience.showFutureQuizMicrocopy
+                      ? QUIZ_CTA_MICROCOPY
+                      : "Ativação rápida dos seus 7 dias gratuitos pelo WhatsApp."}
                   </p>
                 </div>
               </div>
@@ -874,7 +901,7 @@ function Index() {
               />
               <span className="text-xs text-[var(--text-muted)] font-sans">
                 {commercialExperience.showFutureQuizMicrocopy
-                  ? "Responda algumas perguntas e receba também nosso material exclusivo."
+                  ? QUIZ_CTA_MICROCOPY
                   : "Ativação assistida pelo WhatsApp oficial para colocar sua loja para rodar rápido."}
               </span>
             </div>
@@ -972,15 +999,24 @@ function Index() {
             </button>
           </nav>
 
-          <a
-            href={getOfficialWhatsAppTrialUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-white font-semibold hover:text-primary transition-colors text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Phone className="h-4 w-4 text-primary shrink-0" />
-            <span>Central WhatsApp: {CRM_CONFIG.formattedWhatsAppNumber}</span>
-          </a>
+          {commercialExperience.enableQuizRedirect ? (
+            <TrialCtaButton
+              position="footer"
+              variant="outline"
+              label="Solicitar acesso ao NC CRM"
+              className="h-10 px-5 text-xs font-semibold normal-case tracking-normal"
+            />
+          ) : (
+            <a
+              href={getOfficialWhatsAppTrialUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-white font-semibold hover:text-primary transition-colors text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Phone className="h-4 w-4 text-primary shrink-0" />
+              <span>Central WhatsApp: {CRM_CONFIG.formattedWhatsAppNumber}</span>
+            </a>
+          )}
         </Container>
 
         <Container className="mt-8 border-t border-white/6 pt-6 text-center text-xs text-white/60">
