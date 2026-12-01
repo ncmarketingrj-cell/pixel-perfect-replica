@@ -43,23 +43,19 @@ describe("Lead Magnet & Dual-Benefit Configuration", () => {
     expect(FUTURE_QUIZ_FAQ_ITEMS).toHaveLength(3);
   });
 
-  it("renders LeadMagnetSection without broken links or direct WhatsApp bypasses", () => {
-    const { container } = render(<LeadMagnetSection isPreviewMode />);
-
-    expect(
-      screen.getByText(/Quantas oportunidades sua loja pode estar/i)
-    ).toBeTruthy();
-    expect(screen.getByText(/Benefício Principal/i)).toBeTruthy();
-    expect(screen.getByText(/Incentivo Complementar/i)).toBeTruthy();
-
-    // No <a> links pointing to wa.me or /diagnostico yet
-    const links = container.querySelectorAll("a");
-    expect(links).toHaveLength(0);
-
-    const demoCta = screen.getByRole("button", {
+  it("renders LeadMagnetSection with disabled CTA outside preview and /diagnostico link in preview (zero wa.me bypasses)", () => {
+    const { container: nonPreview } = render(<LeadMagnetSection isPreviewMode={false} />);
+    expect(nonPreview.querySelectorAll("a")).toHaveLength(0);
+    const disabledBtn = screen.getByRole("button", {
       name: /QUERO LIBERAR MEUS BENEFÍCIOS/i,
     });
-    expect(demoCta.hasAttribute("disabled")).toBe(true);
+    expect(disabledBtn.hasAttribute("disabled")).toBe(true);
+
+    const { container: preview } = render(<LeadMagnetSection isPreviewMode />);
+    expect(preview.querySelectorAll('a[href*="wa.me"]')).toHaveLength(0);
+    const previewLink = preview.querySelector('a[href*="/diagnostico"]');
+    expect(previewLink?.getAttribute("href")).toContain("preview=nc2");
+    expect(previewLink?.getAttribute("href")).toContain("src=lead_magnet");
   });
 
   it("renders DualBenefitSummary with CRM priority above complementary material", () => {

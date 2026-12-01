@@ -42,6 +42,7 @@ export interface CommercialExperienceState {
   showDualBenefit: boolean;
   showFutureQuizMicrocopy: boolean;
   showFutureFaqItems: boolean;
+  allowQuizRoute: boolean;
   isPreviewMode: boolean;
 }
 
@@ -145,6 +146,7 @@ export function resolveCommercialExperience(
       showDualBenefit: true,
       showFutureQuizMicrocopy: true,
       showFutureFaqItems: true,
+      allowQuizRoute: true,
       isPreviewMode: true,
     };
   }
@@ -155,6 +157,7 @@ export function resolveCommercialExperience(
     showDualBenefit: false,
     showFutureQuizMicrocopy: false,
     showFutureFaqItems: false,
+    allowQuizRoute: false,
     isPreviewMode: false,
   };
 }
