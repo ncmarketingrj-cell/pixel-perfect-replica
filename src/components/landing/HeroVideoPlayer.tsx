@@ -171,27 +171,30 @@ export function HeroVideoPlayer({ className = "" }: HeroVideoPlayerProps) {
       aria-label="Demonstração do NC CRM — IA em Ação"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={`group relative w-full rounded-2xl border border-white/12 bg-[#0c0c0e] shadow-[0_25px_60px_rgba(239,64,69,0.18)] overflow-hidden font-sans outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all duration-300 ${className}`}
+      className={`group relative w-full rounded-2xl nc-vsl-shell overflow-hidden font-sans outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-all duration-300 ${className}`}
     >
+      {/* Linha arquitetural sutil no topo da moldura */}
+      <div className="h-px w-full nc-hairline-top" aria-hidden="true" />
+
       {/* Barra Superior da Janela Executiva */}
-      <div className="flex items-center justify-between border-b border-white/8 bg-[#141416] px-4 py-3 text-[11px] text-muted-foreground select-none">
-        <div className="flex items-center gap-3">
-          <div className="flex gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+      <div className="flex items-center justify-between gap-2 border-b border-white/8 bg-[#121215] px-3.5 sm:px-5 py-3 text-[11px] text-muted-foreground select-none">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="hidden sm:flex gap-1.5 shrink-0" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-white/20" />
+            <span className="h-2 w-2 rounded-full bg-white/20" />
+            <span className="h-2 w-2 rounded-full bg-white/20" />
           </div>
-          <span className="font-mono text-[11px] font-semibold text-white/80 tracking-wide uppercase flex items-center gap-2">
-            <Sparkles className="h-3 w-3 text-primary" />
-            <span>NC CRM — IA EM AÇÃO</span>
+          <span className="font-mono text-[11px] font-semibold text-white/90 tracking-wide uppercase flex items-center gap-2 truncate">
+            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="truncate">NC CRM — IA EM AÇÃO</span>
           </span>
         </div>
 
         {/* Indicador de Status Discreto */}
-        <div className="flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-mono text-primary font-medium">
+        <div className="flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-mono text-white/95 font-medium shrink-0">
           <span
             className={`h-1.5 w-1.5 rounded-full bg-primary ${
-              isPlaying ? "animate-pulse" : "opacity-40"
+              isPlaying ? "animate-pulse" : "opacity-45"
             }`}
           />
           <span>{isPlaying ? "Reproduzindo" : "Pausado"}</span>

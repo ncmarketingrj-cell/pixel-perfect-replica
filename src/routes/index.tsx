@@ -185,6 +185,7 @@ function Index() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
+  const [activeAiStep, setActiveAiStep] = useState<string>("01");
 
   // Preparação inativa para fases futuras (ativar somente quando /diagnostico e isca estiverem prontos)
   const SHOW_FUTURE_QUIZ_MICROCOPY = false;
@@ -575,19 +576,29 @@ function Index() {
               </div>
             </div>
 
-            {/* Vídeo Real do CRM (IA em Ação) mantido intacto abaixo da VSL */}
-            <div className="mx-auto mt-14 sm:mt-18 max-w-5xl border-t border-white/8 pt-12 sm:pt-14">
+            {/* Vídeo Real do CRM — Sub-bloco Editorial "Por Dentro da Plataforma" */}
+            <div className="mx-auto mt-16 sm:mt-20 max-w-5xl border-t border-white/8 pt-14 sm:pt-16">
+              <div className="mx-auto max-w-3xl text-center mb-8 sm:mb-10">
+                <SectionBadge>Por Dentro da Plataforma</SectionBadge>
+                <h2 className="mt-4 font-display font-semibold text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.14] tracking-[-0.025em] text-white">
+                  Veja o NC CRM funcionando{" "}
+                  <span className="text-primary">na prática.</span>
+                </h2>
+                <p className="mt-3 font-sans text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
+                  Conheça como o atendimento, a organização das oportunidades e a gestão comercial se conectam em uma única plataforma.
+                </p>
+              </div>
               <HeroVideoPlayer />
             </div>
           </Container>
         </section>
 
         {/* ============================================================== */}
-        {/* SEÇÃO 3 — SEÇÃO INTERATIVA: VEJA A PLATAFORMA EM AÇÃO        */}
+        {/* SEÇÃO 3 — SHOWCASE INTERATIVO: AS 3 INTERFACES REAIS DO CRM    */}
         {/* ============================================================== */}
         <section
           ref={plataformaRef}
-          className="border-t border-white/8 bg-[#0b0b0d] py-24 sm:py-32"
+          className="border-t border-white/8 bg-[#0b0b0d] py-20 sm:py-28"
           id="plataforma"
         >
           <Container>
@@ -597,7 +608,7 @@ function Index() {
               </div>
 
               <h2
-                className={`mt-4 font-display font-semibold text-3xl sm:text-4xl md:text-5xl tracking-tight text-white reveal-init stagger-delay-2 ${plataformaInView ? "reveal-visible" : ""
+                className={`mt-4 font-display font-semibold text-[clamp(1.75rem,3.4vw,2.9rem)] leading-[1.12] tracking-[-0.025em] text-white reveal-init stagger-delay-2 ${plataformaInView ? "reveal-visible" : ""
                   }`}
               >
                 Menos oportunidades perdidas.{" "}
@@ -605,16 +616,16 @@ function Index() {
               </h2>
 
               <p
-                className={`mt-4 font-sans text-sm sm:text-base leading-relaxed text-muted-foreground reveal-init stagger-delay-3 ${plataformaInView ? "reveal-visible" : ""
+                className={`mt-4 font-sans text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] reveal-init stagger-delay-3 ${plataformaInView ? "reveal-visible" : ""
                   }`}
               >
-                Navegue pelas telas do NC CRM e veja como sua loja centraliza leads, acompanha cada negociação e acelera o primeiro atendimento (telas demonstrativas com dados ilustrativos).
+                Navegue pelas telas reais do NC CRM e veja como sua loja centraliza leads, acompanha cada negociação e acelera o primeiro atendimento (telas demonstrativas com dados ilustrativos).
               </p>
             </div>
 
             {/* Seletor das 3 Abas com Telas Reais */}
             <div
-              className={`mt-14 reveal-init stagger-delay-3 ${plataformaInView ? "reveal-visible" : ""
+              className={`mt-10 sm:mt-12 reveal-init stagger-delay-3 ${plataformaInView ? "reveal-visible" : ""
                 }`}
             >
               <InteractivePlatformTabs />
@@ -623,122 +634,159 @@ function Index() {
         </section>
 
         {/* ============================================================== */}
-        {/* SEÇÃO 4 — INTELIGÊNCIA ARTIFICIAL (SHOWCASE COM VÍDEO AMPLO)   */}
+        {/* SEÇÃO 4 — INTELIGÊNCIA ARTIFICIAL & JORNADA EM 5 ETAPAS        */}
         {/* ============================================================== */}
         <section
           ref={iaRef}
-          className="border-t border-white/8 bg-[#080808] py-24 sm:py-32"
+          className="border-t border-white/8 bg-[#080808] py-20 sm:py-28"
           id="inteligencia-artificial"
         >
           <Container size="wide">
             {/* Cabeçalho da Seção */}
             <div className="mx-auto max-w-4xl text-center">
               <div className={`reveal-init stagger-delay-1 ${iaInView ? "reveal-visible" : ""}`}>
-                <SectionBadge>Atendimento Automático no WhatsApp</SectionBadge>
+                <SectionBadge>Atendimento Inteligente no WhatsApp</SectionBadge>
               </div>
 
               <h2
-                className={`mt-4 font-display font-semibold text-3xl sm:text-4xl md:text-5xl leading-tight text-white tracking-tight reveal-init stagger-delay-2 ${iaInView ? "reveal-visible" : ""
+                className={`mt-4 font-display font-semibold text-[clamp(1.75rem,3.4vw,2.9rem)] leading-[1.12] text-white tracking-[-0.025em] reveal-init stagger-delay-2 ${iaInView ? "reveal-visible" : ""
                   }`}
               >
-                Enquanto seu vendedor negocia,{" "}
+                A inteligência artificial prepara o atendimento.{" "}
                 <span className="text-primary block mt-1 sm:inline">
-                  sua IA atende o próximo cliente.
+                  Seu vendedor assume com contexto.
                 </span>
               </h2>
 
               <p
-                className={`mt-4 font-sans text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
+                className={`mt-4 font-sans text-sm sm:text-base md:text-lg leading-relaxed text-[var(--text-secondary)] reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
                   }`}
               >
-                O NC CRM inicia a conversa pelo WhatsApp em segundos, identifica o veículo de interesse e coleta os dados essenciais para sua equipe fechar negócio.
+                Enquanto a IA conduz o primeiro contato e reúne informações importantes, sua equipe comercial pode concentrar esforços na negociação.
               </p>
 
-              {/* Destaque do Benefício Principal */}
+              {/* Diferenciação Comercial Clara: IA assiste, vendedor negocia */}
               <div
-                className={`mt-5 inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-xs sm:text-sm font-semibold text-white reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
+                className={`mt-5 inline-flex items-center gap-2.5 rounded-xl border border-[var(--border-accent)] bg-[#141417] px-4 py-2.5 text-xs sm:text-sm font-medium text-white reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
                   }`}
               >
                 <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>A IA qualifica o lead na entrada. Seu vendedor assume a negociação já com tudo na tela.</span>
+                <span>A IA não substitui seu vendedor: ela realiza a triagem inicial e entrega o contexto organizado para o fechamento.</span>
               </div>
             </div>
 
-            {/* Grid Amplo: Player com 8 Colunas de Destaque + 5 Etapas em 4 Colunas */}
-            <div className="mt-14 grid items-start gap-8 lg:grid-cols-12 xl:gap-10">
+            {/* Grid Amplo: Vídeo em Protagonismo (7/8 cols) + Linha Narrativa das 5 Etapas (5/4 cols) */}
+            <div className="mt-12 sm:mt-14 grid items-start gap-8 lg:grid-cols-12 xl:gap-10">
               {/* Coluna do Vídeo com Máximo Destaque Visual */}
               <div
-                className={`lg:col-span-7 xl:col-span-8 flex justify-center reveal-init stagger-delay-2 ${iaInView ? "reveal-visible" : ""
+                className={`min-w-0 lg:col-span-7 xl:col-span-7 flex flex-col gap-4 reveal-init stagger-delay-2 ${iaInView ? "reveal-visible" : ""
                   }`}
               >
                 <AiDemoVideoPlayer className="w-full" />
+                <p className="font-mono text-[11px] text-[var(--text-muted)] text-center sm:text-left">
+                  Gravação real da interface de conversas do NC CRM com atendimento inicial via IA (dados ilustrativos).
+                </p>
               </div>
 
-              {/* Coluna das 5 Etapas Estruturadas */}
-              <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-between space-y-4">
+              {/* Coluna da Jornada Comercial Conectada em 5 Etapas */}
+              <div className="min-w-0 lg:col-span-5 xl:col-span-5 flex flex-col justify-between space-y-5">
                 <div
-                  className={`space-y-2.5 reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
+                  className={`reveal-init stagger-delay-3 ${iaInView ? "reveal-visible" : ""
                     }`}
                 >
-                  <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold pb-1 flex items-center gap-2">
+                  <div className="text-xs font-mono uppercase tracking-[0.08em] text-primary font-semibold pb-3 flex items-center gap-2">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Jornada do Atendimento com IA</span>
                   </div>
 
-                  {[
-                    {
-                      num: "01",
-                      title: "Resposta imediata sobre o veículo",
-                      desc: "Acolhimento na hora com confirmação do modelo e disponibilidade de estoque.",
-                    },
-                    {
-                      num: "02",
-                      title: "Levantamento de entrada e pagamento",
-                      desc: "Identificação prévia se o cliente busca financiamento ou pagamento à vista.",
-                    },
-                    {
-                      num: "03",
-                      title: "Dados do veículo usado na troca",
-                      desc: "Coleta de modelo, ano e detalhes do carro para agilizar a avaliação.",
-                    },
-                    {
-                      num: "04",
-                      title: "Registro automático no CRM",
-                      desc: "Todas as respostas ficam organizadas na ficha da oportunidade.",
-                    },
-                    {
-                      num: "05",
-                      title: "Passagem de bastão com contexto",
-                      desc: "O vendedor assume a conversa pronto para negociar, sem repetir perguntas.",
-                    },
-                  ].map((step) => (
-                    <div
-                      key={step.num}
-                      className="flex items-start gap-3 rounded-xl border border-white/8 bg-[#121214] p-3 transition-colors hover:border-white/15"
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 border border-primary/25 font-mono text-xs font-bold text-primary">
-                        {step.num}
-                      </span>
-                      <div>
-                        <h3 className="font-display font-semibold text-sm text-white">
-                          {step.title}
-                        </h3>
-                        <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                          {step.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                  <ol className="relative space-y-2.5 before:pointer-events-none before:absolute before:left-[23px] before:top-6 before:bottom-6 before:w-px before:bg-white/10">
+                    {[
+                      {
+                        num: "01",
+                        icon: MessageSquare,
+                        title: "Resposta inicial sobre o veículo de interesse",
+                        desc: "Acolhimento imediato no WhatsApp com confirmação do modelo e disponibilidade de estoque.",
+                      },
+                      {
+                        num: "02",
+                        icon: Target,
+                        title: "Identificação da condição de pagamento e entrada",
+                        desc: "Levantamento prévio se o comprador busca financiamento ou pagamento à vista.",
+                      },
+                      {
+                        num: "03",
+                        icon: Car,
+                        title: "Levantamento do veículo usado na troca",
+                        desc: "Coleta de modelo, ano e detalhes do carro para agilizar a avaliação comercial.",
+                      },
+                      {
+                        num: "04",
+                        icon: Database,
+                        title: "Registro das informações no CRM",
+                        desc: "Todas as respostas ficam registradas e organizadas na ficha da oportunidade.",
+                      },
+                      {
+                        num: "05",
+                        icon: Users,
+                        title: "Transferência contextualizada para o vendedor",
+                        desc: "O vendedor assume a negociação pronto para avançar, sem repetir perguntas ao cliente.",
+                      },
+                    ].map((step) => {
+                      const StepIcon = step.icon;
+                      const isHighlighted = activeAiStep === step.num;
+                      return (
+                        <li key={step.num}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveAiStep(step.num)}
+                            onMouseEnter={() => setActiveAiStep(step.num)}
+                            onFocus={() => setActiveAiStep(step.num)}
+                            aria-current={isHighlighted ? "step" : undefined}
+                            className={`relative flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                              isHighlighted
+                                ? "border-[var(--border-accent)] bg-[#141418]"
+                                : "border-white/8 bg-[#101013] hover:border-white/16"
+                            }`}
+                          >
+                            <span
+                              className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors ${
+                                isHighlighted
+                                  ? "border-primary/50 bg-primary/18 text-white"
+                                  : "border-white/12 bg-[#16161a] text-primary"
+                              }`}
+                            >
+                              {step.num}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <StepIcon
+                                  className={`h-3.5 w-3.5 shrink-0 ${
+                                    isHighlighted ? "text-primary" : "text-white/50"
+                                  }`}
+                                />
+                                <h3 className="font-display font-semibold text-sm text-white leading-snug">
+                                  {step.title}
+                                </h3>
+                              </div>
+                              <p className="font-sans text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                                {step.desc}
+                              </p>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <TrialCtaButton
                     position="features"
-                    label="TESTAR GRÁTIS POR 7 DIAS"
-                    className="w-full !h-12 text-xs sm:text-sm font-semibold"
+                    label="QUERO MEUS 7 DIAS GRÁTIS"
+                    className="w-full h-12 sm:h-13 text-xs sm:text-sm font-semibold"
                   />
-                  <p className="text-[11px] text-muted-foreground text-center mt-2">
-                    Sem formulários complexos. Direto pelo WhatsApp.
+                  <p className="text-xs text-[var(--text-muted)] text-center mt-2">
+                    Ativação rápida dos seus 7 dias gratuitos pelo WhatsApp.
                   </p>
                 </div>
               </div>

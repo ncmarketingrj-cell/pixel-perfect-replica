@@ -161,6 +161,21 @@
   box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
+@keyframes ncTabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nc-tab-enter {
+  animation: ncTabEnter 220ms var(--ease-nc) both;
+}
+
 /* Microinterações refinadas */
 @utility btn-interaction {
   transition: background-color var(--dur-fast) var(--ease-nc),
@@ -316,7 +331,8 @@
   .hero-seq-metrics,
   .hero-seq-cta,
   .hero-seq-photo,
-  .reveal-init {
+  .reveal-init,
+  .nc-tab-enter {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
