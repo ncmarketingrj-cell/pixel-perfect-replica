@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -41,7 +41,16 @@ import { InteractivePlatformTabs } from "@/components/landing/InteractivePlatfor
 import { HeroVideoPlayer } from "@/components/landing/HeroVideoPlayer";
 import { AiDemoVideoPlayer } from "@/components/landing/AiDemoVideoPlayer";
 import { VslVideoPlayer } from "@/components/landing/VslVideoPlayer";
+import {
+  DualBenefitSummary,
+  LeadMagnetSection,
+} from "@/components/landing/LeadMagnetSection";
 import { LegalModals, type LegalModalType } from "@/components/landing/LegalModals";
+import {
+  FUTURE_QUIZ_FAQ_ITEMS,
+  resolveCommercialExperience,
+  type CommercialExperienceState,
+} from "@/config/leadMagnet";
 import {
   Accordion,
   AccordionContent,
@@ -186,9 +195,18 @@ function Index() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [activeAiStep, setActiveAiStep] = useState<string>("01");
+  const [commercialExperience, setCommercialExperience] =
+    useState<CommercialExperienceState>(() => resolveCommercialExperience("", false));
 
-  // Preparação inativa para fases futuras (ativar somente quando /diagnostico e isca estiverem prontos)
-  const SHOW_FUTURE_QUIZ_MICROCOPY = false;
+  useEffect(() => {
+    setCommercialExperience(
+      resolveCommercialExperience(window.location.search, import.meta.env.DEV)
+    );
+  }, []);
+
+  const visibleFaqItems = commercialExperience.showFutureFaqItems
+    ? [...faqItems, ...FUTURE_QUIZ_FAQ_ITEMS]
+    : faqItems;
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
@@ -401,8 +419,8 @@ function Index() {
               <p className="mt-3.5 font-sans text-xs sm:text-[13px] text-[var(--text-muted)] flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
                 <span>
-                  {SHOW_FUTURE_QUIZ_MICROCOPY
-                    ? "Responda algumas perguntas e receba também nosso material exclusivo de inteligência comercial."
+                  {commercialExperience.showFutureQuizMicrocopy
+                    ? "Responda algumas perguntas e receba gratuitamente nosso material de inteligência comercial."
                     : "Liberação rápida do seu teste gratuito de 7 dias pelo WhatsApp."}
                 </span>
               </p>
@@ -569,8 +587,8 @@ function Index() {
                   className="h-12 sm:h-14 px-7 text-xs sm:text-sm font-semibold"
                 />
                 <span className="text-xs text-[var(--text-muted)]">
-                  {SHOW_FUTURE_QUIZ_MICROCOPY
-                    ? "Responda algumas perguntas e receba também nosso material exclusivo de inteligência comercial."
+                  {commercialExperience.showFutureQuizMicrocopy
+                    ? "Responda algumas perguntas e receba também nosso material exclusivo."
                     : "Ativação assistida dos seus 7 dias gratuitos pelo WhatsApp."}
                 </span>
               </div>
@@ -795,41 +813,55 @@ function Index() {
         </section>
 
         {/* ============================================================== */}
+        {/* SEÇÃO 5 — LEAD MAGNET (DISPONÍVEL APENAS EM PREVIEW LOCAL)     */}
+        {/* ============================================================== */}
+        {commercialExperience.showLeadMagnetSection && (
+          <LeadMagnetSection isPreviewMode={commercialExperience.isPreviewMode} />
+        )}
+
+        {/* ============================================================== */}
         {/* SEÇÃO 8 — OFERTA E TESTE GRATUITO (REFORÇADA)                */}
         {/* ============================================================== */}
         <section
           ref={ofertaRef}
-          className="relative overflow-hidden border-t border-white/10 bg-[#080808] py-24 sm:py-32 text-center"
+          className="relative overflow-hidden border-t border-white/10 bg-[#080808] py-20 sm:py-28 text-center"
           id="teste"
         >
-          <div className="absolute inset-0 bg-radial-vignette" />
+          <div className="pointer-events-none absolute inset-0 bg-radial-vignette" aria-hidden="true" />
           <Container className="relative z-10 max-w-3xl">
             <div className={`reveal-init stagger-delay-1 ${ofertaInView ? "reveal-visible" : ""}`}>
               <SectionBadge>Teste na Sua Loja</SectionBadge>
             </div>
 
             <h2
-              className={`mt-4 font-display font-semibold text-3xl sm:text-4xl md:text-5xl tracking-tight text-white reveal-init stagger-delay-2 ${ofertaInView ? "reveal-visible" : ""
+              className={`mt-4 font-display font-semibold text-[clamp(1.85rem,3.6vw,3rem)] leading-[1.12] tracking-[-0.025em] text-white reveal-init stagger-delay-2 ${ofertaInView ? "reveal-visible" : ""
                 }`}
             >
-              Experimente o poder da inteligência artificial{" "}
-              <span className="text-primary">na rotina comercial da sua loja.</span>
+              Coloque a inteligência artificial{" "}
+              <span className="text-primary">para trabalhar na sua loja.</span>
             </h2>
 
             {/* Destaque 7 DIAS GRÁTIS */}
             <div
-              className={`mt-6 inline-block rounded-2xl border border-primary/40 bg-primary/10 px-8 py-3.5 font-display font-bold text-3xl sm:text-4xl md:text-5xl text-primary tracking-tight shadow-glow reveal-init stagger-delay-3 ${ofertaInView ? "reveal-visible" : ""
+              className={`mt-6 inline-flex items-center gap-3 rounded-2xl border border-[var(--border-accent)] bg-[#141418] px-8 py-4 font-display font-bold text-3xl sm:text-4xl md:text-5xl text-primary tracking-tight shadow-glow reveal-init stagger-delay-3 ${ofertaInView ? "reveal-visible" : ""
                 }`}
             >
-              7 DIAS GRÁTIS
+              <span>7 DIAS GRÁTIS</span>
             </div>
 
             <p
-              className={`mt-6 font-sans text-base sm:text-lg leading-relaxed text-neutral-300 reveal-init stagger-delay-4 ${ofertaInView ? "reveal-visible" : ""
+              className={`mt-6 font-sans text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] reveal-init stagger-delay-4 ${ofertaInView ? "reveal-visible" : ""
                 }`}
             >
-              Ative o NC CRM na sua operação e veja na prática como responder mais rápido, qualificar compradores e organizar suas negociações.
+              Conheça na prática como o NC CRM pode ajudar a organizar seu atendimento e preparar melhores oportunidades para seus vendedores.
             </p>
+
+            {/* Duplo Benefício Condicional (somente quando preview/novo fluxo estiver ativo) */}
+            {commercialExperience.showDualBenefit && (
+              <div className="mt-7">
+                <DualBenefitSummary />
+              </div>
+            )}
 
             <div
               className={`mt-8 flex flex-col items-center justify-center gap-3 reveal-init stagger-delay-4 ${ofertaInView ? "reveal-visible" : ""
@@ -837,11 +869,13 @@ function Index() {
             >
               <TrialCtaButton
                 position="final"
-                label="QUERO MEUS 7 DIAS GRATUITOS"
-                className="h-14 px-8 text-sm font-semibold tracking-wider"
+                label="QUERO MEUS 7 DIAS GRÁTIS"
+                className="h-13 sm:h-14 px-8 text-xs sm:text-sm font-semibold"
               />
-              <span className="text-xs text-muted-foreground font-sans">
-                Ativação assistida pelo WhatsApp oficial para colocar sua loja para rodar rápido.
+              <span className="text-xs text-[var(--text-muted)] font-sans">
+                {commercialExperience.showFutureQuizMicrocopy
+                  ? "Responda algumas perguntas e receba também nosso material exclusivo."
+                  : "Ativação assistida pelo WhatsApp oficial para colocar sua loja para rodar rápido."}
               </span>
             </div>
           </Container>
@@ -852,7 +886,7 @@ function Index() {
         {/* ============================================================== */}
         <section
           ref={faqRef}
-          className="border-t border-white/8 bg-[#0a0a0c] py-24 sm:py-28"
+          className="border-t border-white/8 bg-[#0a0a0c] py-20 sm:py-28"
           id="duvidas"
         >
           <Container className="max-w-4xl">
@@ -862,7 +896,7 @@ function Index() {
               </div>
 
               <h2
-                className={`mt-4 font-display font-semibold text-3xl sm:text-4xl tracking-tight text-white reveal-init stagger-delay-2 ${faqInView ? "reveal-visible" : ""
+                className={`mt-4 font-display font-semibold text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.14] tracking-[-0.025em] text-white reveal-init stagger-delay-2 ${faqInView ? "reveal-visible" : ""
                   }`}
               >
                 Dúvidas frequentes sobre o{" "}
@@ -870,7 +904,7 @@ function Index() {
               </h2>
 
               <p
-                className={`mt-3 font-sans text-sm sm:text-base text-muted-foreground reveal-init stagger-delay-3 ${faqInView ? "reveal-visible" : ""
+                className={`mt-3 font-sans text-sm sm:text-base text-[var(--text-secondary)] reveal-init stagger-delay-3 ${faqInView ? "reveal-visible" : ""
                   }`}
               >
                 Tudo o que você precisa saber antes de iniciar seus 7 dias grátis.
@@ -878,20 +912,20 @@ function Index() {
             </div>
 
             <div
-              className={`mt-12 rounded-2xl border border-white/10 bg-[#121216] p-6 sm:p-8 reveal-init stagger-delay-3 ${faqInView ? "reveal-visible" : ""
+              className={`mt-10 sm:mt-12 rounded-2xl nc-vsl-shell p-5 sm:p-8 reveal-init stagger-delay-3 ${faqInView ? "reveal-visible" : ""
                 }`}
             >
               <Accordion type="single" collapsible className="w-full space-y-3">
-                {faqItems.map((item, idx) => (
+                {visibleFaqItems.map((item, idx) => (
                   <AccordionItem
-                    key={idx}
+                    key={item.question}
                     value={`faq-${idx}`}
-                    className="border border-white/8 rounded-xl bg-[#16161a] px-4 data-[state=open]:border-primary/40 transition-colors"
+                    className="border border-white/8 rounded-xl bg-[#131317] px-4 sm:px-5 data-[state=open]:border-[var(--border-accent)] hover:border-white/16 transition-colors duration-200"
                   >
-                    <AccordionTrigger className="text-left font-display font-semibold text-sm sm:text-base text-white hover:text-primary transition-colors py-4">
+                    <AccordionTrigger className="text-left font-display font-semibold text-sm sm:text-base text-white hover:text-primary transition-colors py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="font-sans text-xs sm:text-sm text-neutral-300 leading-relaxed pb-4 pt-1">
+                    <AccordionContent className="font-sans text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed pb-4 pt-1">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -905,34 +939,34 @@ function Index() {
       {/* ============================================================== */}
       {/* FOOTER EXECUTIVO                                              */}
       {/* ============================================================== */}
-      <footer className="border-t border-white/8 bg-[#050505] py-14 text-sm text-[#A3A3A3]">
+      <footer className="border-t border-white/8 bg-[#050507] py-14 text-sm text-[var(--text-muted)]">
         <Container className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
-          <div className="flex flex-col items-center md:items-start gap-2">
+          <div className="flex flex-col items-center md:items-start gap-2.5">
             <Logo className="h-8" />
-            <span className="text-xs font-mono text-white/50">
+            <span className="text-xs font-mono text-white/60">
               {CRM_CONFIG.productName} • Ecossistema NC Performance Suite
             </span>
           </div>
 
-          <nav className="flex flex-wrap justify-center gap-6 text-xs uppercase tracking-wider text-muted-foreground">
+          <nav aria-label="Documentos legais" className="flex flex-wrap justify-center gap-6 text-xs uppercase tracking-wider text-[var(--text-muted)]">
             <button
               type="button"
               onClick={() => setLegalModal("terms")}
-              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-0 text-xs font-semibold text-muted-foreground hover:underline focus:outline-none"
+              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-1 text-xs font-semibold text-[var(--text-muted)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               Termos de Uso
             </button>
             <button
               type="button"
               onClick={() => setLegalModal("privacy")}
-              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-0 text-xs font-semibold text-muted-foreground hover:underline focus:outline-none"
+              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-1 text-xs font-semibold text-[var(--text-muted)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               Política de Privacidade
             </button>
             <button
               type="button"
               onClick={() => setLegalModal("lgpd")}
-              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-0 text-xs font-semibold text-muted-foreground hover:underline focus:outline-none"
+              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider bg-transparent border-0 p-1 text-xs font-semibold text-[var(--text-muted)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               Conformidade LGPD
             </button>
@@ -942,18 +976,18 @@ function Index() {
             href={getOfficialWhatsAppTrialUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-white font-semibold hover:text-primary transition-colors text-xs"
+            className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-white font-semibold hover:text-primary transition-colors text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Phone className="h-4 w-4 text-primary" />
+            <Phone className="h-4 w-4 text-primary shrink-0" />
             <span>Central WhatsApp: {CRM_CONFIG.formattedWhatsAppNumber}</span>
           </a>
         </Container>
 
-        <Container className="mt-8 border-t border-white/5 pt-6 text-center text-xs text-muted-foreground/80">
+        <Container className="mt-8 border-t border-white/6 pt-6 text-center text-xs text-white/60">
           <p>
             © {new Date().getFullYear()} {CRM_CONFIG.productName} • Integrado ao ecossistema NC Performance Suite by NC Agência. Todos os direitos reservados.
           </p>
-          <p className="mt-1 text-[11px] text-muted-foreground/60">
+          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
             {CRM_CONFIG.tagline}
           </p>
         </Container>
