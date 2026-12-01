@@ -37,12 +37,18 @@ export function sanitizeAttributionFromSearch(search: string): {
 }
 
 /**
- * Gera a URL de homologação do quiz restringindo o transporte de UTMs livres
- * durante o modo local_preview para evitar propagação inadvertida de PII na URL.
+ * Gera a URL de entrada do quiz.
+ * Em local_preview mantém preview=nc2; em produção (mandatory_quiz) usa apenas src=<origem>.
  */
-export function buildQuizPreviewUrl(origin: QuizOrigin, _currentSearch = ""): string {
+export function buildQuizPreviewUrl(
+  origin: QuizOrigin,
+  _currentSearch = "",
+  includePreviewParam = true
+): string {
   const next = new URLSearchParams();
-  next.set("preview", "nc2");
+  if (includePreviewParam) {
+    next.set("preview", "nc2");
+  }
   next.set("src", origin);
   return `/diagnostico?${next.toString()}`;
 }

@@ -37,7 +37,7 @@ export function resolveCommercialCtaTarget(
   if (experience.enableQuizRedirect) {
     return {
       kind: "internal_quiz",
-      href: buildQuizPreviewUrl(origin, currentSearch),
+      href: buildQuizPreviewUrl(origin, currentSearch, experience.isPreviewMode),
       origin,
     };
   }

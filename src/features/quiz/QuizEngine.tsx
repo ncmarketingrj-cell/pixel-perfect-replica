@@ -134,12 +134,14 @@ interface QuizEngineProps {
   initialSearch?: string;
   submissionAdapter?: LeadSubmissionPort;
   autoAdvanceDelayMs?: number;
+  isPreviewMode?: boolean;
 }
 
 export function QuizEngine({
   initialSearch = "",
   submissionAdapter = defaultQuizSubmissionAdapter,
   autoAdvanceDelayMs = 180,
+  isPreviewMode = true,
 }: QuizEngineProps) {
   const initialAttr = sanitizeAttributionFromSearch(initialSearch);
 
@@ -309,7 +311,7 @@ export function QuizEngine({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <a
-              href="/?preview=nc2"
+              href={isPreviewMode ? "/?preview=nc2" : "/"}
               aria-label="Voltar para a página do NC CRM"
               className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
@@ -359,7 +361,7 @@ export function QuizEngine({
             )}
 
             <a
-              href="/?preview=nc2"
+              href={isPreviewMode ? "/?preview=nc2" : "/"}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 font-sans text-xs font-medium text-[var(--text-secondary)] hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -395,6 +397,7 @@ export function QuizEngine({
                   <QuizCompletionView
                     segmentation={segmentation}
                     submissionResult={state.submissionResult}
+                    isHomologation={isPreviewMode}
                     onRestart={handleRestart}
                   />
                 ) : currentCategoricalStep ? (
@@ -471,6 +474,7 @@ export function QuizEngine({
 
                     <QuizContactStep
                       isSubmitting={state.status === "submitting"}
+                      isHomologation={isPreviewMode}
                       onSubmit={handleSubmitContact}
                     />
 

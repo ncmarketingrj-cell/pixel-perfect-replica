@@ -2,7 +2,10 @@ import { useState } from "react";
 import { CheckCircle2, FlaskConical, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { COMPLETION_CONFIG } from "@/config/completion";
 import { trackEvent } from "@/lib/analytics";
-import { buildQualifiedWhatsAppMessage } from "./completionMessage";
+import {
+  buildQualifiedWhatsAppMessage,
+  buildQualifiedWhatsAppUrl,
+} from "./completionMessage";
 import type { QuizSegmentationSummary } from "./types";
 
 interface CompletionCrmTrialProps {
@@ -76,16 +79,30 @@ export function CompletionCrmTrial({
 
       <div className="space-y-4 pt-2 border-t border-white/8">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button
-            type="button"
-            onClick={handleRequestTrial}
-            data-testid="completion-crm-trial-cta"
-            aria-expanded={isHomologation ? simulationOpen : undefined}
-            className="inline-flex min-h-[52px] sm:min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[var(--primary-cta)] px-7 font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.04em] text-white shadow-glow btn-interaction hover:bg-[var(--primary-cta-hover)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0c0f] cursor-pointer"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" />
-            <span>SOLICITAR MEUS 7 DIAS GRÁTIS</span>
-          </button>
+          {isHomologation ? (
+            <button
+              type="button"
+              onClick={handleRequestTrial}
+              data-testid="completion-crm-trial-cta"
+              aria-expanded={simulationOpen}
+              className="inline-flex min-h-[52px] sm:min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[var(--primary-cta)] px-7 font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.04em] text-white shadow-glow btn-interaction hover:bg-[var(--primary-cta-hover)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0c0f] cursor-pointer"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span>SOLICITAR MEUS 7 DIAS GRÁTIS</span>
+            </button>
+          ) : (
+            <a
+              href={buildQualifiedWhatsAppUrl(segmentation)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleRequestTrial}
+              data-testid="completion-crm-trial-cta"
+              className="inline-flex min-h-[52px] sm:min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[var(--primary-cta)] px-7 font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.04em] text-white shadow-glow btn-interaction hover:bg-[var(--primary-cta-hover)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0c0f] cursor-pointer"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span>SOLICITAR MEUS 7 DIAS GRÁTIS</span>
+            </a>
+          )}
 
           {isHomologation && simulationOpen && (
             <button

@@ -12,20 +12,22 @@ import {
 import { TrialProvider } from "@/components/landing/TrialModal";
 
 describe("Lead Magnet & Dual-Benefit Configuration", () => {
-  it("keeps provisional modules disabled in production even if preview query param is present", () => {
+  it("activates mandatory_quiz in production without exposing local_preview badges even if preview query param is present", () => {
     const prodState = resolveCommercialExperience("?preview=nc2", false);
-    expect(prodState.mode).toBe("current_live");
-    expect(prodState.showLeadMagnetSection).toBe(false);
-    expect(prodState.showDualBenefit).toBe(false);
-    expect(prodState.showFutureQuizMicrocopy).toBe(false);
-    expect(prodState.showFutureFaqItems).toBe(false);
+    expect(prodState.mode).toBe("mandatory_quiz");
+    expect(prodState.isPreviewMode).toBe(false);
+    expect(prodState.showLeadMagnetSection).toBe(true);
+    expect(prodState.showDualBenefit).toBe(true);
+    expect(prodState.showFutureQuizMicrocopy).toBe(true);
+    expect(prodState.showFutureFaqItems).toBe(true);
   });
 
-  it("keeps provisional modules disabled in dev by default when preview param is absent", () => {
+  it("activates mandatory_quiz in dev by default when preview param is absent", () => {
     const defaultDevState = resolveCommercialExperience("", true);
-    expect(defaultDevState.mode).toBe("current_live");
-    expect(defaultDevState.showLeadMagnetSection).toBe(false);
-    expect(defaultDevState.showDualBenefit).toBe(false);
+    expect(defaultDevState.mode).toBe("mandatory_quiz");
+    expect(defaultDevState.isPreviewMode).toBe(false);
+    expect(defaultDevState.showLeadMagnetSection).toBe(true);
+    expect(defaultDevState.showDualBenefit).toBe(true);
   });
 
   it("enables local_preview only in dev when ?preview=nc2 is explicitly passed", () => {

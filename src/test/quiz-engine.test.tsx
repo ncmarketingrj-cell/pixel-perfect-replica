@@ -228,9 +228,11 @@ describe("NC Intelligence Quiz Engine (Phase 04A)", () => {
     );
     expect(previewUrl).toBe("/diagnostico?preview=nc2&src=lead_magnet");
 
-    // Blocked in production (!isDev)
+    // In production (!isDev), mandatory_quiz is active and local_preview is never exposed
     const prod = resolveCommercialExperience("?preview=nc2", false);
-    expect(prod.allowQuizRoute).toBe(false);
+    expect(prod.mode).toBe("mandatory_quiz");
+    expect(prod.allowQuizRoute).toBe(true);
+    expect(prod.isPreviewMode).toBe(false);
 
     // Existing commercial CTA untouched
     expect(getOfficialWhatsAppTrialUrl()).toContain("https://wa.me/5521971625597");

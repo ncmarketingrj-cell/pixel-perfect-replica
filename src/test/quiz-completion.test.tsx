@@ -179,10 +179,11 @@ describe("NC Intelligence Completion Experience (Phase 04B)", () => {
       "/diagnostico?preview=nc2&src=lead_magnet"
     );
 
-    // Production route protection
-    expect(resolveCommercialExperience("?preview=nc2", false).allowQuizRoute).toBe(
-      false
-    );
+    // Production mode activates mandatory_quiz without exposing local preview mode
+    const prodExp = resolveCommercialExperience("?preview=nc2", false);
+    expect(prodExp.mode).toBe("mandatory_quiz");
+    expect(prodExp.allowQuizRoute).toBe(true);
+    expect(prodExp.isPreviewMode).toBe(false);
     // Existing CTA preserved
     expect(getOfficialWhatsAppTrialUrl()).toContain("https://wa.me/5521971625597");
   });

@@ -10,6 +10,7 @@ import type { QuizContactData } from "./types";
 
 interface QuizContactStepProps {
   isSubmitting: boolean;
+  isHomologation?: boolean;
   onSubmit: (data: QuizContactData, isSyntheticDemo: boolean) => void;
 }
 
@@ -23,6 +24,7 @@ const SYNTHETIC_DEMO_CONTACT: ContactFormValues = {
 
 export function QuizContactStep({
   isSubmitting,
+  isHomologation = true,
   onSubmit,
 }: QuizContactStepProps) {
   const {
@@ -74,21 +76,23 @@ export function QuizContactStep({
       aria-label="Etapa 5 — Dados de contato em modo de homologação"
     >
       {/* Aviso explícito de homologação sem captura real de dados */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[var(--border-accent)] bg-[#141419] px-4 py-3 text-xs">
-        <div className="flex items-start gap-2.5 text-[var(--text-secondary)]">
-          <FlaskConical className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-          <span>
-            <strong className="text-white">Modo de homologação local:</strong> não informe dados pessoais reais. Utilize o preenchimento sintético ao lado — nenhum dado é enviado ou salvo nesta fase.
-          </span>
+      {isHomologation && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[var(--border-accent)] bg-[#141419] px-4 py-3 text-xs">
+          <div className="flex items-start gap-2.5 text-[var(--text-secondary)]">
+            <FlaskConical className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+            <span>
+              <strong className="text-white">Modo de homologação local:</strong> não informe dados pessoais reais. Utilize o preenchimento sintético ao lado — nenhum dado é enviado ou salvo nesta fase.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleFillSynthetic}
+            className="shrink-0 rounded-lg border border-white/15 bg-white/6 px-3 py-1.5 font-mono text-[11px] font-medium text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          >
+            Preencher dados fictícios
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleFillSynthetic}
-          className="shrink-0 rounded-lg border border-white/15 bg-white/6 px-3 py-1.5 font-mono text-[11px] font-medium text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-        >
-          Preencher dados fictícios
-        </button>
-      </div>
+      )}
 
       {/* Nome completo */}
       <div className="space-y-1.5">

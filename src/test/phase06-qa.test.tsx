@@ -72,6 +72,23 @@ describe("Phase 06 — Final QA, Functional WhatsApp Simulation & Negative Matri
     openSpy.mockRestore();
   });
 
+  it("production mode (isHomologation=false) renders direct contextualized WhatsApp link to Renata", () => {
+    const seg = buildQuizSegmentation({
+      professional_role: "owner",
+      monthly_sales: "21_to_40",
+      inventory_size: "41_to_60",
+      primary_commercial_challenge: "lost_followup",
+    });
+
+    render(<CompletionCrmTrial segmentation={seg} isHomologation={false} />);
+
+    const cta = screen.getByTestId("completion-crm-trial-cta");
+    expect(cta.tagName).toBe("A");
+    expect(cta.getAttribute("href")).toContain("https://wa.me/5521971625597?text=");
+    expect(cta.getAttribute("target")).toBe("_blank");
+    expect(screen.queryByTestId("whatsapp-simulation-panel")).toBeNull();
+  });
+
   it("Section 22 (1-6): blocks completion via querystring, invalid storage, incompatible storage version, and reload", () => {
     // 1. Direct access without answers starts at step 1
     const { unmount } = render(<QuizEngine initialSearch="?preview=nc2" />);
@@ -155,12 +172,13 @@ describe("Phase 06 — Final QA, Functional WhatsApp Simulation & Negative Matri
       "/diagnostico?preview=nc2&src=hero"
     );
 
-    // 12. Attempt to activate preview in production (!isDev) is blocked
+    // 12. Attempt to activate local_preview in production (!isDev) never sets isPreviewMode
     const prodExp = resolveCommercialExperience("?preview=nc2", false);
-    expect(prodExp.mode).toBe("current_live");
-    expect(prodExp.allowQuizRoute).toBe(false);
-    expect(prodExp.enableQuizRedirect).toBe(false);
-    expect(MANDATORY_QUIZ_READINESS.activateMandatoryQuiz).toBe(false);
+    expect(prodExp.mode).toBe("mandatory_quiz");
+    expect(prodExp.isPreviewMode).toBe(false);
+    expect(prodExp.allowQuizRoute).toBe(true);
+    expect(prodExp.enableQuizRedirect).toBe(true);
+    expect(MANDATORY_QUIZ_READINESS.activateMandatoryQuiz).toBe(true);
 
     // 13. Lead magnet stays disabled without valid accessUrl
     expect(LEAD_MAGNET_CONFIG.accessUrl).toBeNull();

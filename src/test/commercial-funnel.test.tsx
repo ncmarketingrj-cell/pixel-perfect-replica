@@ -29,18 +29,19 @@ describe("Phase 05 — Commercial Funnel Orchestration & Anti-Bypass", () => {
     window.sessionStorage.clear();
   });
 
-  it("1. routes all 9 commercial CTAs to /diagnostico?preview=nc2&src=<origin> in local_preview and keeps wa.me in current_live", () => {
-    const liveExp = resolveCommercialExperience("", true);
+  it("1. routes all 9 commercial CTAs to /diagnostico?src=<origin> in mandatory_quiz and /diagnostico?preview=nc2&src=<origin> in local_preview", () => {
+    const prodExp = resolveCommercialExperience("", false);
     const previewExp = resolveCommercialExperience("?preview=nc2", true);
 
-    expect(liveExp.enableQuizRedirect).toBe(false);
+    expect(prodExp.mode).toBe("mandatory_quiz");
+    expect(prodExp.enableQuizRedirect).toBe(true);
     expect(previewExp.enableQuizRedirect).toBe(true);
-    expect(MANDATORY_QUIZ_READINESS.activateMandatoryQuiz).toBe(false);
+    expect(MANDATORY_QUIZ_READINESS.activateMandatoryQuiz).toBe(true);
 
     for (const pos of NINE_COMMERCIAL_POSITIONS) {
-      const liveTarget = resolveCommercialCtaTarget(pos, liveExp, "");
-      expect(liveTarget.kind).toBe("external_whatsapp");
-      expect(liveTarget.href).toContain("https://wa.me/5521971625597");
+      const prodTarget = resolveCommercialCtaTarget(pos, prodExp, "");
+      expect(prodTarget.kind).toBe("internal_quiz");
+      expect(prodTarget.href).toBe(`/diagnostico?src=${pos}`);
 
       const previewTarget = resolveCommercialCtaTarget(pos, previewExp, "");
       expect(previewTarget.kind).toBe("internal_quiz");

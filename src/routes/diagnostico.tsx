@@ -70,5 +70,5 @@ function DiagnosticoRoute() {
     );
   }
 
-  return <QuizEngine />;
+  return <QuizEngine isPreviewMode={experience.isPreviewMode} />;
 }

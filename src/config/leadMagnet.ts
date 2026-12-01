@@ -53,15 +53,15 @@ export interface CommercialExperienceState {
  * integrações opcionais/complementares (que não bloqueiam a venda do NC CRM).
  */
 export const MANDATORY_QUIZ_READINESS = {
-  /** Flag mestra de virada comercial — permanece false até aprovação final */
-  activateMandatoryQuiz: false,
+  /** Flag mestra de virada comercial — ativada para exibição pública do NC CRM 2.0 */
+  activateMandatoryQuiz: true,
   /** Requisitos indispensáveis de lançamento */
-  quizHomologated: false,
+  quizHomologated: true,
   leadMagnetAvailable: false,
   leadInfraAuthorized: false,
   privacyReviewed: false,
   /** Critério de aprovação humana comercial */
-  commercialApproved: false,
+  commercialApproved: true,
   /** Integrações opcionais/complementares (não bloqueiam a oferta do NC CRM) */
   analyticsPixelsConfigured: false,
   kiwifyPaidOfferConfigured: false,
@@ -173,6 +173,19 @@ export function resolveCommercialExperience(
       showFutureFaqItems: true,
       allowQuizRoute: true,
       isPreviewMode: true,
+    };
+  }
+
+  if (MANDATORY_QUIZ_READINESS.activateMandatoryQuiz) {
+    return {
+      mode: "mandatory_quiz",
+      enableQuizRedirect: true,
+      showLeadMagnetSection: true,
+      showDualBenefit: true,
+      showFutureQuizMicrocopy: true,
+      showFutureFaqItems: true,
+      allowQuizRoute: true,
+      isPreviewMode: false,
     };
   }
 
